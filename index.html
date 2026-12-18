@@ -443,6 +443,7 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
         <button type="button" id="tabBtn" data-notr></button>
         <button type="button" id="tplBtn" title="Lưu và mở bộ chỉ báo, bố cục biểu đồ có tên">Mẫu và bố cục…</button>
         <button type="button" data-sx="pt-ta-ev" aria-pressed="false" title="Cổ tức tiền, cổ tức cổ phiếu, cổ phiếu thưởng và ĐHCĐ trên biểu đồ (VNDirect)">Sự kiện trên biểu đồ</button>
+        <button type="button" data-sx="pt-ta-qr" aria-pressed="false" title="Ngày có kết quả quý và tăng trưởng lợi nhuận so với cùng kỳ (VNDirect)">Kết quả quý trên biểu đồ</button>
         <button type="button" id="ssiBtn" title="Nhập mã truy cập để dùng nguồn SSI thời gian thực (chỉ trên trình duyệt này)">Nguồn SSI…</button>
         <button type="button" id="csvBtn" title="Nạp file CSV: Date, Open, High, Low, Close, Volume">Nạp CSV</button>
         <button type="button" id="boardBtn" aria-pressed="false" title="Nến xanh/đỏ như bảng giá; tắt thì nến một màu: rỗng là tăng, đặc là giảm">Màu bảng giá</button>
@@ -777,6 +778,9 @@ Dao động => Oscillators
 Khối lượng => Volume
 Biến động => Volatility
 Định giá & ngành => Valuation & sector
+Cơ bản & dự báo => Fundamentals & forecasts
+Kết quả quý trên biểu đồ => Quarterly results on the chart
+Ngày có kết quả quý và tăng trưởng lợi nhuận so với cùng kỳ (VNDirect) => The day each quarter's result came out, with profit growth on a year earlier (VNDirect)
 Dòng tiền => Flows
 Độ rộng thị trường => Market breadth
 Công thức tùy chọn => Custom formula
@@ -1846,6 +1850,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   const TR_RE = EN ? new RegExp([...VI2EN.keys()].sort((a, b) => b.length - a.length).map(k =>
     (/[\p{L}\p{N}]/u.test(k[0]) ? '(?<![\\p{L}\\p{N}])' : '') + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/[\p{L}\p{N}]/u.test(k[k.length - 1]) ? '(?![\\p{L}\\p{N}])' : '')).join('|'), 'gu') : null;
   const tr = s => EN && typeof s === 'string' && s ? s.replace(TR_RE, m => VI2EN.get(m)) : s;
+  const T2 = (vi, en) => EN ? en : vi;   // a new label, written in both languages in place
   const TR_ATTR = ['title', 'placeholder', 'aria-label'];
   function trAttrs(el) { for (const a of TR_ATTR) { const v = el.getAttribute(a); if (v) { const t = tr(v); if (t !== v) el.setAttribute(a, t); } } }
   function trNode(n) {   // [data-notr]: source text (news titles) is never "translated" word by word
@@ -2102,7 +2107,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   const LV = (v, color, style = 2) => ({ v, color, style });
   const pr = (k, label, d, min, max, step) => ({ k, label, def: d, min, max, step: step || 1 });
   const col = (k, label, d) => ({ k, label, def: d });
-  const GROUPS = ['Trung bình động', 'Kênh & dải', 'Xu hướng', 'Dao động', 'Khối lượng', 'Biến động', 'Định giá & ngành', 'Dòng tiền', 'Độ rộng thị trường', 'Công thức', 'So sánh', 'Mẫu hình & mức giá', 'Thống kê', 'Tín hiệu'];
+  const GROUPS = ['Trung bình động', 'Kênh & dải', 'Xu hướng', 'Dao động', 'Khối lượng', 'Biến động', 'Định giá & ngành', 'Cơ bản & dự báo', 'Dòng tiền', 'Độ rộng thị trường', 'Công thức', 'So sánh', 'Mẫu hình & mức giá', 'Thống kê', 'Tín hiệu'];
   const IND = {};
   const def = d => { IND[d.id] = Object.assign({ params: [], colors: [], fmt: 'num' }, d); };
   const LEN = d => pr('len', 'Chu kỳ', d, 1, 500);
@@ -3033,6 +3038,75 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     } }));
 
 
+  // Cơ bản & dự báo. Every figure sits on the chart from the day it was known, never from the quarter it describes: a
+  // result from the day VNDirect recorded it, a forecast from the day the desk made it.
+  const ST = (name, values, color, width, style) => Object.assign(L(name, values, color, width, style), { step: true, tag: name });
+  const finPick = (q, f) => { const a = q.map(x => ({ d: x.pub, v: f(x) })).filter(x => x.v != null && isFinite(x.v)); return series1(a.map(x => x.d), a.map(x => x.v)); };
+  const ago = (d, y) => `${+d.slice(0, 4) - y}${d.slice(4)}`, qName = d => `Q${Math.ceil(+d.slice(5, 7) / 3)}/${d.slice(0, 4)}`;
+  const grow = (a, b) => a != null && b > 0 ? 100 * (a / b - 1) : null;   // no rate on a loss or a zero
+  // key of each quarter → its value, or the sum of four quarters in a row (none when one is missing)
+  function finVals(q, k, ttm) {
+    const m = new Map(q.map(x => [x.d, x[k]])); if (!ttm) return m;
+    const prev = d => { const y = +d.slice(0, 4); return { '03': `${y - 1}-12-31`, '06': `${y}-03-31`, '09': `${y}-06-30`, '12': `${y}-09-30` }[d.slice(5, 7)]; };
+    return new Map(q.map(x => { let d = x.d, t = 0; for (let i = 0; i < 4; i++, d = prev(d)) { const v = m.get(d); if (v == null) return [x.d, null]; t += v; } return [x.d, t]; }));
+  }
+  const FIN_M = [['np', T2('Lợi nhuận ròng', 'Net profit')], ['rev', T2('Doanh thu', 'Revenue')], ['np', T2('Tăng trưởng lợi nhuận', 'Profit growth')], ['rev', T2('Tăng trưởng doanh thu', 'Revenue growth')], ['gp', T2('Biên gộp', 'Gross margin')], ['np', T2('Biên ròng', 'Net margin')]];
+  def({ id: 'fin', name: T2('Kết quả kinh doanh quý', 'Quarterly results'), group: 'Cơ bản & dự báo', overlay: false,
+    help: T2('Số của VNDirect, hiện từ ngày có kết quả. Cột đậm: cao hơn cùng kỳ; cột nhạt: thấp hơn. Doanh thu của ngân hàng là thu nhập lãi thuần. Trước 2018 nhiều quý không có ngày công bố, khi đó tính 45 ngày sau cuối quý.',
+      'VNDirect figures, shown from the day the result came out. Dark columns: above a year earlier; light: below. For banks, revenue is net interest income. Before 2018 many quarters have no release date; those count from 45 days after the quarter ends.'),
+    params: [pr('m', T2('Chỉ tiêu (0 lợi nhuận ròng, 1 doanh thu, 2 tăng trưởng lợi nhuận %, 3 tăng trưởng doanh thu %, 4 biên gộp %, 5 biên ròng %)', 'Figure (0 net profit, 1 revenue, 2 profit growth %, 3 revenue growth %, 4 gross margin %, 5 net margin %)'), 0, 0, 5),
+      pr('ttm', T2('Kỳ (0 từng quý, 1 bốn quý gần nhất)', 'Period (0 single quarter, 1 last four quarters)'), 0, 0, 1)],
+    colors: [col('line', T2('Đường', 'Line'), C.navy)],
+    label: p => `${FIN_M[p.m][1]}${p.m > 1 ? ' %' : T2(' (tỷ)', ' (bn)')}${p.ttm ? T2(' · 4 quý', ' · 4 quarters') : ''}`,
+    calc: (R, p, c) => {
+      const q = R.ext('fin'), n = R.c.length, name = FIN_M[p.m][1]; if (!q || !q.length) return { out: [L(name, N(n), c.line)] };
+      const v = finVals(q, FIN_M[p.m][0], p.ttm), rev = p.m > 3 && finVals(q, 'rev', p.ttm), yoy = x => grow(v.get(x.d), v.get(ago(x.d, 1)));
+      if (p.m > 3) return { out: [ST(name, R.align(finPick(q, x => rev.get(x.d) > 0 && v.get(x.d) != null ? 100 * v.get(x.d) / rev.get(x.d) : null)), c.line, 2)] };
+      const at = R.align(series1(q.map(x => x.pub), q)), val = at.map(x => x ? (p.m > 1 ? yoy(x) : v.get(x.d) ?? null) : null);
+      const up = at.map(x => x ? v.get(x.d) >= v.get(ago(x.d, 1)) : false), last = at[n - 1];
+      return { out: [Object.assign(H(name, val, val.map((y, i) => y == null ? null : up[i] ? C.barDk : C.bar)), { tag: last ? qName(last.d) : name })], levels: p.m > 1 ? ZERO : [] };
+    } });
+  // What the price would be at a fixed multiple of the earnings (or book value) known that day. Earnings per share are
+  // price ÷ VNDirect's multiple on the same day, so they carry the chart's own dividend and split adjustment; the median
+  // of five days removes the feed's rounding.
+  def({ id: 'vband', name: T2('Dải định giá P/E, P/B', 'P/E and P/B bands'), group: 'Cơ bản & dự báo', overlay: true, fmt: 'price',
+    help: T2('Mỗi đường là giá nếu cổ phiếu ở một mức P/E (hoặc P/B) cố định. Năm mức lấy từ lịch sử của chính nó: thấp, 25%, giữa, 75%, cao; bỏ P/E âm hoặc trên 100. Lãi bất thường làm cả dải nhảy. Dữ liệu từ cuối 2017.',
+      'Each line is the price at one fixed P/E (or P/B). The five levels come from the stock\'s own history: low, 25%, middle, 75%, high; a negative P/E or one above 100 is left out. A one-off gain lifts every band. Data from late 2017.'),
+    params: [pr('m', T2('Hệ số (0 P/E, 1 P/B)', 'Multiple (0 P/E, 1 P/B)'), 0, 0, 1), pr('yrs', T2('Số năm lịch sử', 'Years of history'), 5, 1, 10)],
+    colors: [col('mid', T2('Đường giữa', 'Middle'), C.navy), col('in', T2('25% và 75%', '25% and 75%'), C.ocean), col('out', T2('Thấp và cao', 'Low and high'), C.gray2)],
+    label: p => T2(`Dải ${p.m ? 'P/B' : 'P/E'} ${p.yrs} năm`, `${p.m ? 'P/B' : 'P/E'} bands, ${p.yrs} years`),
+    calc: (R, p, c) => {
+      const d = R.ext('mult'), n = R.c.length, s = d && d[p.m ? 'pb' : 'pe']; if (!s || !s.dates.length) return { out: [L(p.m ? 'P/B' : 'P/E', N(n), c.mid)] };
+      const to = dayOf(R.t[n - 1]), from = ago(to, p.yrs), m = s.values.filter((v, i) => v > 0 && v <= 100 && s.dates[i] >= from && s.dates[i] <= to).sort((a, b) => a - b);
+      if (m.length < 60) return { out: [L(p.m ? 'P/B' : 'P/E', N(n), c.mid)] };
+      const base = R.align(d[p.m ? 'bps' : 'eps']), fit = [Math.min(...R.l) / 2, Math.max(...R.h) * 1.5];
+      return { out: [0.5, 0.25, 0.75, 0.05, 0.95].map((k, i) => { const x = m[Math.round(k * (m.length - 1))]; return Object.assign(L(`${x.toFixed(1)}x`, base.map(b => b > 0 ? b * x : null), i ? i < 3 ? c.in : c.out : c.mid, i ? 1 : 2, i > 2 ? 2 : 0), { tag: `${x.toFixed(1)}x`, fit }); }) };
+    } });
+  // The desk's own calls and forecasts, read through the Worker with the access code (the page itself holds none of them).
+  const DESK = () => `desk:${ssiCode() ? 1 : 0}`, NEED = T2('cần mã truy cập', 'needs the access code');
+  const deskNote = d => !ssiCode() ? ` · ${NEED}` : d && d.status === 'ok' && d.none ? T2(' · chưa có', ' · none') : '';
+  const DESK_HELP = T2('Cần mã truy cập: Khác → Nguồn SSI. Lịch sử bắt đầu từ cuối tháng 8/2026.', 'Needs the access code: More → SSI source. History starts in late August 2026.');
+  def({ id: 'dtp', name: T2('Giá mục tiêu và khuyến nghị', 'Target price and ratings'), group: 'Cơ bản & dự báo', overlay: true, fmt: 'price', help: DESK_HELP,
+    params: [pr('mk', T2('Ghi khuyến nghị trên nến (0/1)', 'Mark ratings on the candles (0/1)'), 1, 0, 1)], colors: [col('line', T2('Giá mục tiêu', 'Target'), C.ocean)], label: () => T2('Giá mục tiêu', 'Target price') + deskNote(),
+    calc: (R, p, c) => {
+      const d = R.ext(DESK()), n = R.c.length, name = T2('Mục tiêu', 'Target'); if (!d || !d.calls || !d.calls.length) return { out: [L(name, N(n), c.line)] };
+      const at = R.align(series1(d.calls.map(x => x.d), d.calls)), marks = [];
+      at.forEach((x, i) => { const o = i ? at[i - 1] : null; if (x && x !== o && (i || dayOf(R.t[0]) <= x.d) && (!o || o.r !== x.r || Math.abs(o.tp - x.tp) > 1e-6)) marks.push({ i, dir: x.r === 'BUY' ? 1 : /SELL|REDUCE/.test(x.r) ? -1 : 0, color: x.r === 'BUY' ? C.up : /SELL|REDUCE/.test(x.r) ? C.down : C.gray3, text: `${x.r || ''} ${x.tp ? fmtP(x.tp) : ''}`.trim() }); });
+      // an old target far off the price (an early model, since replaced) keeps its label but does not stretch the scale
+      const tp = at.map(x => x && x.tp || null), fit = tp.filter((v, i) => v && (v === tp[n - 1] || v / R.c[i] > 0.3 && v / R.c[i] < 2));
+      return { out: [Object.assign(ST(name, tp, c.line, 2, 2), { fit: fit.length ? [Math.min(...fit), Math.max(...fit)] : null })].concat(p.mk ? [MARKS(marks)] : []) };
+    } });
+  const FC_M = [['npatmi', T2('lợi nhuận ròng (tỷ)', 'net profit (bn)')], ['revenue', T2('doanh thu (tỷ)', 'revenue (bn)')], ['eps', 'EPS'], ['roe', 'ROE %']];
+  def({ id: 'dfc', name: T2('Dự báo thay đổi theo thời gian', 'Forecast revisions'), group: 'Cơ bản & dự báo', overlay: false,
+    help: T2('Mỗi đường là dự báo cho một năm, vẽ theo ngày dự báo được cập nhật. Dùng mô hình riêng của công ty nếu có, nếu không thì mô hình ngành. ', 'Each line is the forecast for one year, drawn by the day it was updated. The company\'s own model where there is one, otherwise the sector model. ') + DESK_HELP,
+    params: [pr('m', T2('Chỉ tiêu (0 lợi nhuận ròng, 1 doanh thu, 2 EPS, 3 ROE %)', 'Figure (0 net profit, 1 revenue, 2 EPS, 3 ROE %)'), 0, 0, 3)],
+    colors: [col('y0', T2('Năm 1', 'Year 1'), C.navy), col('y1', T2('Năm 2', 'Year 2'), C.ocean), col('y2', T2('Năm 3', 'Year 3'), C.gray2)],
+    label: p => { const e = state.ext[DESK()], d = e && e.data; return `${T2('Dự báo', 'Forecast')} ${FC_M[p.m][1]}${d && d.fc ? (d.own ? T2(' · mô hình công ty', ' · company model') : T2(' · mô hình ngành', ' · sector model')) : ''}${deskNote()}`; },
+    calc: (R, p, c) => {
+      const d = R.ext(DESK()), n = R.c.length, f = d && d.fc && d.fc[FC_M[p.m][0]], y = f ? Object.keys(f).sort().slice(0, 3) : []; if (!y.length) return { out: [L('FY', N(n), c.y0)] };
+      return { out: y.map((k, i) => ST(k.replace(/^FY(\d{4})E$/, '$1'), R.align(series1(f[k].map(x => x[0]), f[k].map(x => p.m === 3 ? 100 * x[1] : x[1]))), c['y' + i], 2)) };
+    } });
+
   // Dòng tiền: net buying by foreign investors and by brokers' own books (tự doanh), VND bn. Green = net buy, red = net
   // sell, as VN brokers print it. Before a series starts (foreign Aug 2018, proprietary May 2022) the pane is empty;
   // after it, a day with no row counts as zero in the MA and the running total.
@@ -3525,7 +3599,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   const paneH = { f: {}, set: [] };
   const paneKey = i => i ? paneList[i - 1] : '0';
   function paneKeep() { const P2 = chart.panes(); if (state.maxPane != null || !paneH.set.length || P2.length !== paneH.set.length) return;
-    const h = P2.map(p => p.getHeight()), th = h.reduce((a, b) => a + b, 0), tf = paneH.set.reduce((a, b) => a + b, 0); if (th < 50) return;
+    const h = P2.map(p => p.getHeight()), th = h.reduce((a, b) => a + b, 0), tf = paneH.set.reduce((a, b) => a + b, 0); if (th < 50 || h.some(x => x < 25)) return;   // not laid out yet: no drag leaves a pane this low
     if (h.some((x, i) => Math.abs(x / th - paneH.set[i] / tf) > 0.015)) h.forEach((x, i) => { paneH.f[paneKey(i)] = x / th * tf; }); }
   function paneSizes() { try { const P2 = chart.panes(), k = state.maxPane, has = k != null && P2.some((_, i) => paneKey(i) === k); if (!has) state.maxPane = null;
     paneH.set = P2.map((_, i) => has ? (paneKey(i) === k ? 100 : 0.01) : paneH.f[paneKey(i)] || (i === 0 ? 5 : 1.4)); P2.forEach((p, i) => p.setStretchFactor(paneH.set[i])); } catch (e) { /* equal panes */ } }
@@ -3559,9 +3633,10 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
         } else {
           const lab = !faded && !o.inst.noAxis && !own && (!!out.tag || k === o.out.findIndex(x => x.kind === 'line'));
           s = chart.addSeries(LWC.LineSeries, { ...ownScale,
-            color: tint(out.color), lineWidth: Math.min(4, (out.width || 1) + (hi ? 1 : 0)), lineStyle: out.style || 0, priceFormat: fmt,
+            color: tint(out.color), lineWidth: Math.min(4, (out.width || 1) + (hi ? 1 : 0)), lineStyle: out.style || 0, lineType: out.step ? LWC.LineType.WithSteps : LWC.LineType.Simple, priceFormat: fmt,
             lineVisible: out.kind !== 'dots', pointMarkersVisible: out.kind === 'dots', pointMarkersRadius: 1.6,
             priceLineVisible: false, crosshairMarkerVisible: false,
+            ...(out.fit ? { autoscaleInfoProvider: f => { const a = f(), q = a && a.priceRange; return q ? { ...a, priceRange: { minValue: Math.max(q.minValue, out.fit[0]), maxValue: Math.min(q.maxValue, out.fit[1]) } } : a; } } : {}),
             // direct label: the first line of each indicator carries its name and last value on the axis
             lastValueVisible: lab,
             title: lab ? tr(out.tag || (k === o.out.findIndex(x => x.kind === 'line') ? o.inst.name || o.d.label(o.p) : '')) : '',
@@ -3606,6 +3681,29 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     }
   }
   const series1 = (dates, values) => ({ dates, values });
+  function finRows(data) {
+    const m = new Map(), day = t => new Date(t).toISOString().slice(0, 10);
+    for (const x of data) { const q = m.get(x.fiscalDate) || m.set(x.fiscalDate, { d: x.fiscalDate, at: '9999' }).get(x.fiscalDate), v = x.numericValue == null ? null : x.numericValue / 1e9, at = (x.createdDate || '9999').slice(0, 10);
+      q[{ 21001: 'rev', 421900: 'nii', 23000: 'np', 23100: 'gp' }[Math.round(x.itemCode)]] = v; if (at < q.at) q.at = at; }
+    let last = '';
+    return [...m.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(q => { const end = Date.parse(q.d), lag = (Date.parse(q.at) - end) / 864e5, pub = lag > 0 && lag <= 90 ? q.at : day(end + 45 * 864e5);
+      last = pub > last ? pub : last; return { d: q.d, pub: last, rev: q.rev ?? q.nii ?? null, np: q.np ?? null, gp: q.gp ?? null }; });
+  }
+  function deskRows(hist, eng, ev, today) {
+    const adj = d => ev.reduce((k, x) => x.effectiveDate > d && x.effectiveDate <= today ? k / (1 + x.ratio / 100) : k, 1), byDay = new Map(), own = {};
+    const rows = hist.slice().sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+    for (const x of rows) { const d = x.d.slice(0, 10), r = x.published || x.rating;
+      // a saved model copy carries the target it was built with, not a published call; its forecasts are the model's
+      if (x.src !== 'model copy' && r) byDay.set(d, { d, r: r === 'NR' ? '' : r, tp: x.tp > 0 && r !== 'NR' ? x.tp / 1000 * adj(d) : null });
+      for (const [y, f] of Object.entries(x.fy || {})) for (const k of Object.keys(f)) if (f[k] != null) { const a = (own[k] = own[k] || {})[y] = (own[k][y] || []); if (a.length && a[a.length - 1][0] === d) a[a.length - 1][1] = f[k]; else a.push([d, f[k]]); } }
+    const has = Object.keys(own).length > 0, fc = has ? own : eng || null;
+    if (!has && fc) for (const k in fc) for (const y in fc[k]) fc[k][y] = fc[k][y].map(x => [x[0].slice(0, 10), x[1]]);
+    return { calls: [...byDay.values()], fc, own: has };
+  }
+  const deskFile = {};
+  const deskGet = path => deskFile[path] = deskFile[path] || fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/data/')}${path}?code=${encodeURIComponent(ssiCode())}`)
+    .then(r => { if (!r.ok) throw new Error(r.status === 403 ? T2('mã truy cập không đúng', 'wrong access code') : `HTTP ${r.status}`); return r.json(); }).catch(e => { delete deskFile[path]; throw e; });
+  const todayVN = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   const EXT = {
     bench: async code => { const bars = await loadDaily(code); return series1(bars.map(b => b.t), bars.map(b => b.c)); },
     meta: async sym => { const j = await getJSON(`${FINFO}/stocks?q=code:${encodeURIComponent(sym)}&fields=code,floor,type`); return (j.data || [])[0] || {}; },
@@ -3648,6 +3746,32 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       };
       return { pe: toSeries(own[51006]), pb: toSeries(own[51012]), peW: agg('51006', 'w'), pbW: agg('51012', 'w'),
         peMed: agg('51006', 'med'), pbMed: agg('51012', 'med'), sector: grp ? (EN ? grp.englishName : grp.vietnameseName) || grp.vietnameseName : null, n: peers.length };
+    },
+    // Quarterly statements, VND bn: one row a quarter with the day it became known. VNDirect's recorded date runs 17-40 days
+    // after the quarter for 2018 on; older quarters were loaded in bulk later, so a lag outside 1-90 days becomes 45.
+    fin: async sym => {
+      if (INDICES.has(sym) || GLOBAL.has(sym)) return [];
+      const j = await getJSON(`${FINFO}/financial_statements?q=code:${encodeURIComponent(sym)}~reportType:QUARTER~itemCode:21001,421900,23000,23100&size=2000&fields=itemCode,fiscalDate,numericValue,createdDate`);
+      return finRows(j.data || []);
+    },
+    // the stock's own P/E and P/B, and the earnings and book value per share they imply at that day's close
+    mult: async sym => {
+      if (INDICES.has(sym) || GLOBAL.has(sym)) return {};
+      const j = await getJSON(`${FINFO}/ratios?q=code:${encodeURIComponent(sym)}~itemCode:51006,51012&size=20000&sort=reportDate:asc&fields=itemCode,reportDate,value`);
+      const px = new Map(state.daily.map(b => [b.t, b.c])), o = {};
+      for (const [k, per, code] of [['pe', 'eps', '51006'], ['pb', 'bps', '51012']]) {
+        const a = (j.data || []).filter(x => x.itemCode === code && isFinite(x.value)), b = a.filter(x => x.value && px.has(x.reportDate)).map(x => ({ d: x.reportDate, v: px.get(x.reportDate) / x.value }));
+        o[k] = series1(a.map(x => x.reportDate), a.map(x => x.value));
+        o[per] = series1(b.map(x => x.d), b.map((x, i) => { const w = b.slice(Math.max(0, i - 4), i + 1).map(y => y.v).sort((p, q) => p - q); return w[w.length >> 1]; }));
+      }
+      return o;
+    },
+    // the desk's calls (oldest first) and forecasts by the day they were made. A target set before a bonus issue or stock
+    // dividend is divided by it, as the prices are.
+    desk: async (sym, has) => {
+      if (!has) return {};
+      const [hist, eng, ev] = await Promise.all([deskGet('forecast/history.json'), deskGet('forecast/engine.json'), getJSON(`${FINFO}/events?q=code:${encodeURIComponent(sym)}~locale:VN&size=500`).catch(() => ({ data: [] }))]);
+      return deskRows(hist.filter(x => x.t === sym), eng[sym], (ev.data || []).filter(x => /^(STOCKDIV|KINDDIV)$/.test(x.type) && x.ratio > 0 && x.effectiveDate), todayVN());
     },
     // Foreign flow (from Aug 2018) and proprietary flow (from May 2022), per stock or per index, VND bn a day.
     // VNDirect's foreign buy/sell count foreign-to-foreign negotiated deals on both sides (as Vietstock does, CafeF
@@ -3941,6 +4065,14 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     }
     return out;
   }
+  // each quarter's result on the first bar that could trade on it: net profit against the same quarter a year earlier
+  function qrMarks() {
+    const rows = state.rows, q = ext('fin'); if (!q || !q.length || !rows.length) return [];
+    const np = finVals(q, 'np'), at = align(series1(q.map(x => x.pub), q), rows), out = [];
+    at.forEach((x, i) => { if (!x || !i || x === at[i - 1] || x.np == null) return; const g = grow(x.np, np.get(ago(x.d, 1)));
+      out.push({ i, dir: 0, color: (g == null ? x.np : g) >= 0 ? C.up : C.down, text: `${qName(x.d).slice(0, 2)} ${g == null ? x.np >= 0 ? T2('lãi', 'profit') : T2('lỗ', 'loss') : x.np < 0 ? T2('lỗ', 'loss') : g >= 1000 ? `×${(g / 100 + 1).toFixed(0)}` : `${g >= 0 ? '+' : '–'}${Math.abs(g).toFixed(0)}%`}` }); });
+    return out;
+  }
   function renderMarkers() {
     const sp = state.spike, rows = state.rows, items = [];
     if (sp && rows.length) {
@@ -3950,6 +4082,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
         items.push({ i, dir: marks[i], color: sp.c.mark, text: `${ratio[i].toFixed(1)}× ${chg >= 0 ? '+' : '–'}${Math.abs(chg).toFixed(1)}%` });
       }
     }
+    if (sxOn('pt-ta-qr')) for (const m of qrMarks()) items.push(m);
     if (sxOn('pt-ta-ev')) for (const m of evMarks()) items.push(m);   // dividends, bonus shares, AGMs
     if (bt.key === state.sym + '|' + state.tf) for (const t of bt.trades) { if (rows[t.i]) items.push({ i: t.i, dir: t.dir, color: t.dir > 0 ? C.up : C.down, text: tr(t.dir > 0 ? 'Mua' : 'Bán khống') });
       if (!t.open && rows[t.j]) items.push({ i: t.j, dir: -t.dir, color: t.ret >= 0 ? C.up : C.down, text: `${tr(t.dir > 0 ? 'Bán' : 'Mua lại')} ${t.ret >= 0 ? '+' : ''}${(t.ret * 100).toFixed(1)}%` }); }
@@ -6865,7 +6998,6 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
 
   // ---------- symbol search, interval box, range bar, right-click menu, data table (18 Dec 2026: TradingView's shell) ----------
   // New labels are written in both languages in place (T2) and marked data-notr, so the phrase list leaves them alone.
-  const T2 = (vi, en) => EN ? en : vi;
   const anyDialog = () => !!document.querySelector('dialog[open]') || !$('picker').hidden;
   const idleField = e => { const el = e.target; if (el.tagName === 'SELECT') { try { return !el.matches(':open'); } catch (x) { return true; } } return el.tagName === 'INPUT' && (el.readOnly || /^(checkbox|radio|range|button)$/.test(el.type)); };
   $('chart').addEventListener('pointerdown', () => { const a = document.activeElement; if (a && a !== document.body && a.matches('input, textarea, select')) a.blur(); }, true);   // a click on the chart leaves any text box
