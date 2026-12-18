@@ -403,7 +403,7 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
 .recrow.own { display: flex; gap: 8px; border: 0; font-size: 12px; } .recrow.own b { font-size: 15px; } .recwrap { max-height: 320px; overflow-y: auto; } .rchip.hold { background: var(--gray3); } .rchip { box-sizing: border-box; }
 .recbar { display: flex; gap: 2px; height: 5px; margin: 4px 0; } .recbar i { border-radius: 2px; } .recbar .buy { background: var(--good); } .recbar .hold { background: var(--gray1); } .recbar .sell { background: var(--bad); }
 .condbar { flex-wrap: nowrap; } .condbar .conds { flex: 1; min-width: 0; } .scpick select { flex: 1 1 240px; min-width: 0; font-weight: 600; } .scflt .menu { display: grid; gap: 8px; padding: 10px 12px; min-width: 210px; } .scflt .menu label { display: flex; align-items: center; gap: 6px; justify-content: space-between; } .scrbar select { max-width: 220px; } .scpick select { max-width: none; }
-#fsDlg { width: min(1180px, 96vw); } .fswrap { max-height: min(70vh, 760px); overflow: auto; } .fswrap .fptab :is(td, th):first-child { max-width: none; z-index: 1; } .fswrap thead th { position: sticky; top: 0; background: var(--white); z-index: 2; } .fswrap thead th:first-child { z-index: 3; } .fswrap .fptab { font-size: 12px; margin-right: 12px; width: calc(100% - 12px); } .fswrap .fptab :is(td, th) { white-space: nowrap; }
+#fsDlg { width: min(1180px, 96vw); } #shareDlg { width: min(460px, 94vw); } #shareDlg input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: var(--white); color: var(--fg); font: inherit; } #shareList { margin-top: 10px; max-height: 40vh; overflow-y: auto; } #shareList .objrow { cursor: default; font-size: 12px; padding: 6px 2px; } #shareList .objrow button { color: var(--bad); font-size: 12px; } .fswrap { max-height: min(70vh, 760px); overflow: auto; } .fswrap .fptab :is(td, th):first-child { max-width: none; z-index: 1; } .fswrap thead th { position: sticky; top: 0; background: var(--white); z-index: 2; } .fswrap thead th:first-child { z-index: 3; } .fswrap .fptab { font-size: 12px; margin-right: 12px; width: calc(100% - 12px); } .fswrap .fptab :is(td, th) { white-space: nowrap; }
 @media (min-width: 721px) { .symrow { grid-template-columns: 178px 1fr auto 120px 30px; } } .symrow .sc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fptab .pin, .fptab .pin[aria-pressed="true"] { display: inline-block; width: 18px; margin-right: 4px; text-align: center; color: var(--gray3); font-weight: 400; } .fptab .pin[aria-pressed="true"] { color: var(--good); font-weight: 600; } .fptab .pin:hover { color: var(--accent); }
 .fptab .fc { background: var(--mist); } .fptab thead .fc { color: var(--accent); } .fptab .sum td, .fptab .sum button { font-weight: 600; } .fptab .gr th:first-child { position: sticky; left: 0; }
@@ -466,7 +466,8 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
         <button type="button" id="tplBtn" title="Lưu và mở bộ chỉ báo, bố cục biểu đồ có tên">Mẫu và bố cục…</button>
         <button type="button" data-sx="pt-ta-ev" aria-pressed="false" title="Cổ tức tiền, cổ tức cổ phiếu, cổ phiếu thưởng và ĐHCĐ trên biểu đồ (VNDirect)">Sự kiện trên biểu đồ</button>
         <button type="button" data-sx="pt-ta-qr" aria-pressed="false" title="Ngày có kết quả quý và tăng trưởng lợi nhuận so với cùng kỳ (VNDirect)">Kết quả quý trên biểu đồ</button>
-        <button type="button" id="ssiBtn" title="Nhập mã truy cập để dùng nguồn SSI thời gian thực (chỉ trên trình duyệt này)">Nguồn SSI…</button>
+        <button type="button" id="ssiBtn" data-notr></button>
+        <button type="button" id="shareBtn" data-notr hidden></button>
         <button type="button" id="csvBtn" title="Nạp file CSV: Date, Open, High, Low, Close, Volume">Nạp CSV</button>
         <button type="button" id="boardBtn" aria-pressed="false" title="Nến xanh/đỏ như bảng giá; tắt thì nến một màu: rỗng là tăng, đặc là giảm">Màu bảng giá</button>
         <button type="button" id="haBtn" aria-pressed="false" title="Nến Heikin-Ashi (chỉ báo vẫn tính trên giá thật)">Heikin-Ashi</button>
@@ -491,7 +492,7 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
     <details class="more" id="alertMenu"><summary id="alertSum" title="Cảnh báo khi giá hoặc chỉ báo cắt một mức">Cảnh báo</summary><div class="menu alertbox">
       <div class="arow"><select id="alA" aria-label="Vế trái"></select><select id="alOp" aria-label="Điều kiện"><option value="up">cắt lên</option><option value="dn">cắt xuống</option><option value="gt">ở trên</option><option value="lt">ở dưới</option></select></div>
       <div class="arow"><select id="alB" aria-label="Vế phải"></select><input id="alNum" type="number" step="any" aria-label="Mức"></div>
-      <label class="ed-chk" id="alTgLab" title="Gửi cảnh báo này tới Telegram của bàn qua Worker (cần mã truy cập ở Thêm → Nguồn SSI)"><input type="checkbox" id="alTg"> Gửi Telegram</label>
+      <label class="ed-chk" id="alTgLab" title="Gửi cảnh báo này tới Telegram của bàn qua Worker (cần mã truy cập chính ở Thêm → Mã truy cập)"><input type="checkbox" id="alTg"> Gửi Telegram</label>
       <label class="ed-chk"><input type="checkbox" id="alRep"> Báo lặp lại</label>
       <button type="button" class="primary" id="alAdd">Thêm cảnh báo</button>
       <button type="button" id="alPerm" hidden>Bật thông báo trên máy tính</button>
@@ -1291,8 +1292,6 @@ Ngôn ngữ => Language
 Kênh => Channel
 tấn => tonne
 Xong => Done
-Nhập mã truy cập để dùng nguồn SSI thời gian thực (chỉ trên trình duyệt này) => Enter the access code to use SSI real-time data (this browser only)
-Nguồn SSI… => SSI source…
 Nền tối => Dark background
 Bảng phụ: danh mục theo dõi, thông tin mã, sổ lệnh => Side panel: watchlist, symbol info, order book
 Bảng phụ => Side panel
@@ -1632,7 +1631,7 @@ Nguồn tin => News source
 Việt Nam => Vietnam
 Quốc tế => International
 Công bố => Disclosures
-Gửi cảnh báo này tới Telegram của bàn qua Worker (cần mã truy cập ở Thêm → Nguồn SSI) => Send this alert to the desk's Telegram through the Worker (needs the access code under More → SSI source)
+Gửi cảnh báo này tới Telegram của bàn qua Worker (cần mã truy cập chính ở Thêm → Mã truy cập) => Send this alert to the desk's Telegram through the Worker (needs the owner's access code under More → Access code)
 Gửi Telegram => Send to Telegram
 Hình => Drawing
 Tin tức => News
@@ -1849,7 +1848,6 @@ hết thời hạn => timed out
 3 biểu đồ => 3 charts
 4 biểu đồ => 4 charts
 2 (dọc) => 2 (stacked)
-Mã truy cập nguồn SSI (để trống để tắt) => SSI access code (leave empty to turn off)
 Cảnh báo khi giá hoặc chỉ báo cắt một mức => Alert when the price or an indicator crosses a level
 Cảnh báo giá => Price alert
 Cảnh báo => Alerts
@@ -3139,7 +3137,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   // The desk's own calls and forecasts, read through the Worker with the access code (the page itself holds none of them).
   const DESK = () => `desk:${ssiCode() ? 1 : 0}`, REC = () => `rec:${ssiCode() ? 1 : 0}`, NEED = T2('cần mã truy cập', 'needs the access code');
   const deskNote = d => !ssiCode() ? ` · ${NEED}` : d && d.status === 'ok' && d.none ? T2(' · chưa có', ' · none') : '';
-  const DESK_HELP = T2('Cần mã truy cập: Khác → Nguồn SSI. Lịch sử bắt đầu từ cuối tháng 8/2026.', 'Needs the access code: More → SSI source. History starts in late August 2026.');
+  const DESK_HELP = T2('Cần mã truy cập: Khác → Mã truy cập. Lịch sử bắt đầu từ cuối tháng 8/2026.', 'Needs the access code: More → Access code. History starts in late August 2026.');
   def({ id: 'dtp', name: T2('Giá mục tiêu và khuyến nghị', 'Target price and ratings'), group: 'Cơ bản & dự báo', overlay: true, fmt: 'price', help: DESK_HELP,
     params: [pr('mk', T2('Ghi khuyến nghị trên nến (0/1)', 'Mark ratings on the candles (0/1)'), 1, 0, 1)], colors: [col('line', T2('Giá mục tiêu', 'Target'), C.ocean)], label: () => T2('Giá mục tiêu', 'Target price') + deskNote(),
     calc: (R, p, c) => {
@@ -3805,7 +3803,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   }
   const deskFile = {};
   const deskGet = path => deskFile[path] = deskFile[path] || fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/data/')}${path}?code=${encodeURIComponent(ssiCode())}`)
-    .then(r => { if (!r.ok) throw new Error(r.status === 403 ? T2('mã truy cập không đúng', 'wrong access code') : `HTTP ${r.status}`); return r.json(); }).catch(e => { setTimeout(() => { delete deskFile[path]; }, 60000); throw e; });
+    .then(r => { if (r.status === 403 && ssiCode() && !ownCode()) { codeSet(''); toast(T2('Mã truy cập không đúng hoặc đã bị ngừng.', 'This access code is wrong or has been ended.')); } if (!r.ok) throw new Error(r.status === 403 ? T2('mã truy cập không đúng', 'wrong access code') : `HTTP ${r.status}`); return r.json(); }).catch(e => { setTimeout(() => { delete deskFile[path]; }, 60000); throw e; });
   const todayVN = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   const EXT = {
     bench: async code => { if (/_/.test(code) && !GLOBAL.has(code)) await macReady(); const bars = await loadDaily(code); return series1(bars.map(b => b.t), bars.map(b => b.c)); },
@@ -6029,8 +6027,8 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     al.on = !!al.rep; al.fired = Date.now();
     const msg = tr(`${al.sym}${al.tf ? ' ' + TF_LABEL[al.tf] : ''}: ${alertText(al)} (${fmtP(v)})`);
     beep(); toast('🔔 ' + msg);
-    if (al.tg && ssiCode() && onServer(al)) hits.push({ id: al.id, v });   // saveAlerts, which follows, reports it
-    else if (al.tg && ssiCode()) fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/notify')}?code=${encodeURIComponent(ssiCode())}`, { method: 'POST', body: '🔔 ' + msg }).catch(() => {});   // text/plain: no preflight
+    if (al.tg && ownCode() && onServer(al)) hits.push({ id: al.id, v });   // saveAlerts, which follows, reports it
+    else if (al.tg && ownCode()) fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/notify')}?code=${encodeURIComponent(ssiCode())}`, { method: 'POST', body: '🔔 ' + msg }).catch(() => {});   // text/plain: no preflight
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification(tr('Cảnh báo giá'), { body: msg, tag: al.id }); } catch (e) { /* phones without a service worker */ }
     if (document.hidden) document.title = '🔔 ' + msg;
   }
@@ -6046,7 +6044,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     return fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/alerts')}?code=${encodeURIComponent(ssiCode())}`, { method: 'POST', body: JSON.stringify({ dev, list, hits: sent }) });   // text/plain: no preflight
   };
   async function syncAlerts(force) {
-    if (syncing || !ssiCode() || !force && Date.now() < syncWait) return;
+    if (syncing || !ownCode() || !force && Date.now() < syncWait) return;
     const list = alerts.slice(-200).filter(onServer).map(al => ({ id: al.id, sym: vndCode(al.sym), op: al.op, b: al.b, rep: !!al.rep, on: al.on, prev: al.prev, fired: al.fired, txt: tr(`${al.sym}: ${alertText(al)}`) }));
     const ids = list.map(x => x.id).join(), sent = hits.slice();
     if (!sent.length && ids === (safeGet(SYNC_KEY) || '') && !(force && ids)) return;
@@ -6109,7 +6107,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     $('alA').innerHTML = `<option value="close">Giá ${esc(state.sym)}</option>` + L;
     const DL = draw.list.filter(d => LINE_T.includes(d.type)).map(d => `<option value="draw:${esc(d.id)}">${esc(tr('Hình') + ': ' + (TN[d.type] ? TN[d.type][EN ? 1 : 0] : d.type) + (d.note ? ' · ' + d.note : ''))}</option>`).join('');
     $('alB').innerHTML = '<option value="num">Mức…</option><option value="close">Giá</option>' + L + DL;
-    $('alTg').disabled = !ssiCode(); $('alTgLab').style.opacity = ssiCode() ? '' : '.5';
+    $('alTg').disabled = !ownCode(); $('alTgLab').style.opacity = ownCode() ? '' : '.5';
     $('alNum').hidden = false; $('alNum').value = state.rows.length ? state.rows[state.rows.length - 1].c : '';
     renderAlerts();
   });
@@ -6123,7 +6121,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     const dl = typeof b === 'string' && b.startsWith('draw:') ? draw.list.find(x => 'draw:' + x.id === b) : null;
     if (dl) labels[b] = tr('Hình') + ': ' + (TN[dl.type] ? TN[dl.type][EN ? 1 : 0] : dl.type) + (dl.note ? ' · ' + dl.note : '');
     const al = { id: Date.now().toString(36), sym: state.sym, tf: a === 'close' && (typeof b === 'number' || b === 'close') ? null : state.tf,
-      a, op: $('alOp').value, b, labels, on: true, prev: null, made: Date.now(), tg: $('alTg').checked && !!ssiCode(), rep: $('alRep').checked || undefined, dline: dl ? { type: dl.type, pts: dl.pts } : undefined };
+      a, op: $('alOp').value, b, labels, on: true, prev: null, made: Date.now(), tg: $('alTg').checked && !!ownCode(), rep: $('alRep').checked || undefined, dline: dl ? { type: dl.type, pts: dl.pts } : undefined };
     const va = sideVal(a), vb = sideVal(b); if (va != null && vb != null) al.prev = va - vb;   // a crossing needs a move after now
     loadAlerts(); alerts.push(al); saveAlerts();
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(renderAlerts, () => {});
@@ -6146,6 +6144,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   // from the last close is dropped (a unit or contract mismatch, not a price).
   const RELAY = 'wss://ta-relay.tamvc-93.workers.dev/ssi';
   const ssiCode = () => safeGet('pt-ta-ssi') || '';
+  const ownCode = () => ssiCode().startsWith('g-') ? '' : ssiCode();   // a g- code was given to someone by Share access: the desk's data only, no SSI stream, no Telegram
   const VND_MI = { VNINDEX: 'MI/10', HNX: 'MI/02', HNXINDEX: 'MI/02', UPCOM: 'MI/03', UPCOMINDEX: 'MI/03', VN30: 'MI/VN30', VN100: 'MI/VN100', VNDIAMOND: 'MI/VNDIAMOND' };
   const SSI_MI = { HNX: 'HNXIndex', HNXINDEX: 'HNXIndex', UPCOM: 'HNXUpcomIndex', UPCOMINDEX: 'HNXUpcomIndex' };
   // VNDirect's world codes on Yahoo. Spot and LME series are left out: Yahoo quotes a different contract or unit.
@@ -6167,7 +6166,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     feed.vn = !GLOBAL.has(sym) && !isCrypto(sym);
     feed.chain = isCrypto(sym) ? [['Binance', binanceWS], ['OKX', okxWS]]
       : !feed.vn ? (YAHOO[sym] ? [['Yahoo', (s, o, f) => yahooWS([s], o, f)]] : [])
-      : [...(ssiCode() ? [['SSI', (s, o, f) => ssiWS([s], o, f)]] : []), ['VNDirect', (s, o, f) => vndWS([s], o, f)]];
+      : [...(ownCode() ? [['SSI', (s, o, f) => ssiWS([s], o, f)]] : []), ['VNDirect', (s, o, f) => vndWS([s], o, f)]];
     siReset(sym);
     feed.sym = sym; feed.i = -1; feedNext();
   }
@@ -6364,7 +6363,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     const vn = wl.list.filter(x => !GLOBAL.has(x)), stocks = vn.filter(x => !INDICES.has(x)), idx = vn.filter(x => INDICES.has(x));
     const on = name => k => { if (k && k.sym && (k.p > 0 || k.ref > 0)) { wlQuote(k.sym, k.p, k.ref, name); wlDraw(); } };
     const retry = () => { clearTimeout(wl.retryT); wl.retryT = setTimeout(wlStreams, 180000); };   // polling carries on meanwhile
-    if (ssiCode()) { if (stocks.length) wl.stops.push(ssiWS(stocks, on('SSI'), retry)); if (idx.length) wl.stops.push(ssiWS(idx, on('SSI'), retry)); }
+    if (ownCode()) { if (stocks.length) wl.stops.push(ssiWS(stocks, on('SSI'), retry)); if (idx.length) wl.stops.push(ssiWS(idx, on('SSI'), retry)); }
     else if (vn.length) wl.stops.push(vndWS(vn, on('VNDirect'), retry));
     const crypto = wl.list.filter(isCrypto), world = wl.list.filter(x => YAHOO[x]);
     if (crypto.length) wl.stops.push(binanceTicker(crypto, on('Binance'), retry));
@@ -6513,7 +6512,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   async function recFresh() {
     if (document.hidden) return; const sym = state.sym, req = state.reqId;
     for (const key of [REC(), DESK()]) { const e = state.ext[key]; if (!e || e.status !== 'ok') continue; const [kind, has] = key.split(':'); for (const p of ['forecast/brokers.json', 'forecast/history.json']) delete deskFile[p];
-      let d; try { d = await EXT[kind](sym, +has); } catch (x) { continue; } if (req !== state.reqId) return;
+      let d; try { d = await EXT[kind](sym, +has); } catch (x) { continue; } if (req !== state.reqId) return; if (state.ext[key] !== e) continue;   // the code changed meanwhile
       const id = x => `${x.d}|${x.b || ''}|${x.r || ''}|${x.tp}`, L2 = z => (kind === 'rec' ? z : z.calls) || [], old = new Set(L2(e.data).map(id)), add = L2(d).filter(x => !old.has(id(x))); if (!add.length) continue;
       state.ext[key] = { status: 'ok', data: d }; render(true);
       const x = add[add.length - 1]; toast(`${sym}: ${kind === 'rec' ? x.b : T2('nhóm', 'our view')} ${x.r || (x.c > 0 ? T2('mua', 'buy') : x.c < 0 ? T2('bán', 'sell') : x.c === 0 ? T2('giữ', 'hold') : '')} ${x.tp ? fmtP(x.tp) : ''} (${dm(x.d)})${add.length > 1 ? ` +${add.length - 1}` : ''}`); }
@@ -7209,7 +7208,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     const tr0 = e.target.closest('tr[data-s]'); if (!tr0) return; const r = sigS.rows.find(q => q.sym === tr0.dataset.s); if (!r || !r.x) return;
     if (e.target.closest('[data-bell]')) {   // a price alert at the entry, to Telegram as well when the access code is set
       // waiting: one alert at the entry; a live signal: the open trade's stop and target
-      const x = r.x, mk = (op, lvl, k) => ({ id: Date.now().toString(36) + k, sym: r.sym, tf: null, a: 'close', op, b: +lvl.toFixed(4), labels: {}, on: true, prev: r.px - lvl, made: Date.now(), tg: !!ssiCode() });
+      const x = r.x, mk = (op, lvl, k) => ({ id: Date.now().toString(36) + k, sym: r.sym, tf: null, a: 'close', op, b: +lvl.toFixed(4), labels: {}, on: true, prev: r.px - lvl, made: Date.now(), tg: !!ownCode() });
       loadAlerts();
       if (r.live) alerts.push(mk(x.dir > 0 ? 'dn' : 'up', x.s, 's'), mk(x.dir > 0 ? 'up' : 'dn', x.t, 't')); else alerts.push(mk(x.dir > 0 ? 'up' : 'dn', x.e, 'e'));
       saveAlerts(); e.target.textContent = '✓'; return;
@@ -7262,12 +7261,39 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     else if (plain && /^[0-9]$/.test(e.key)) { e.preventDefault(); tfOpen(e.key); }
     else if (plain && e.key.length === 1 && /\p{L}/u.test(e.key) && !(draw.sel && ANGLED.includes(draw.sel.type) && k === 'r')) { e.preventDefault(); symOpen(e.key.toUpperCase()); }
   });
+  $('ssiBtn').textContent = T2('Mã truy cập…', 'Access code…'); $('shareBtn').textContent = T2('Chia sẻ quyền xem…', 'Share access…');
+  function codeSet(v) {
+    if (ownCode() && (!v || v.startsWith('g-')) && safeGet(SYNC_KEY)) { postAlerts([], []).catch(() => {}); safeSet(SYNC_KEY, ''); }   // no owner's code any more: the Worker forgets this browser's alerts
+    safeSet('pt-ta-ssi', v); for (const p in deskFile) delete deskFile[p]; for (const k in state.ext) if (/^(desk|rec|lines):/.test(k)) delete state.ext[k];
+    macAsk = null; macReady(); $('shareBtn').hidden = !ownCode(); feedStart(); render(true);
+  }
   $('ssiBtn').addEventListener('click', () => {
-    const v = prompt(tr('Mã truy cập nguồn SSI (để trống để tắt)'), ssiCode());
-    if (v !== null) {
-      if (!v.trim() && safeGet(SYNC_KEY)) { postAlerts([], []).catch(() => {}); safeSet(SYNC_KEY, ''); }   // no code: the Worker forgets this browser's alerts
-      safeSet('pt-ta-ssi', v.trim()); $('moreMenu').removeAttribute('open'); feedStart(); for (const p in deskFile) delete deskFile[p]; for (const k in state.ext) if (/^(desk|rec):/.test(k)) delete state.ext[k]; macAsk = null; macReady(); render(true); }
+    const v = prompt(T2('Mã truy cập (để trống để tắt)', 'Access code (leave empty to turn off)'), ssiCode());
+    if (v !== null) { $('moreMenu').removeAttribute('open'); codeSet(v.trim()); }
   });
+  // Codes for other people: made, listed and ended here by whoever holds the owner's code; the ta-relay Worker keeps them.
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="shareDlg" class="scrdlg" data-notr><div class="scrhead"><h3>${T2('Chia sẻ quyền xem', 'Share access')}</h3><span class="grow"></span><form method="dialog"><button aria-label="${T2('Đóng', 'Close')}">×</button></form></div>
+    <p class="k">${T2('Mỗi người một mã riêng. Mã mở dự báo, khuyến nghị và dữ liệu vĩ mô của nhóm trên trang này; không mở giá SSI, cảnh báo Telegram hay việc chia sẻ tiếp.', 'One code per person. It opens our forecasts, ratings and macro data on this page; not the SSI prices, the Telegram alerts or this window.')}</p>
+    <form id="shareNew" class="scrbar"><input id="shareName" maxlength="60" required placeholder="${T2('Tên người nhận', "Person's name")}" aria-label="${T2('Tên người nhận', "Person's name")}"><button>${T2('Tạo mã', 'Create code')}</button></form>
+    <div id="shareOut" aria-live="polite"></div><div id="shareList"></div></dialog>`);
+  const shareAsk = async body => {
+    const r = await fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/codes')}?code=${encodeURIComponent(ownCode())}`, body && { method: 'POST', body: JSON.stringify(body) });   // text/plain: no preflight
+    if (!r.ok) throw new Error(r.status === 403 ? T2('mã truy cập không đúng', 'wrong access code') : `HTTP ${r.status}`); return r.json();
+  };
+  const shareErr = e => { $('shareOut').innerHTML = `<p class="dn">${T2('Chưa thực hiện được: ', 'That did not work: ')}${esc(e.message)}. ${T2('Hãy thử lại.', 'Please try again.')}</p>`; };
+  async function shareShow() {
+    const L2 = (await shareAsk()).sort((a, b) => !!a.end - !!b.end || (a.at < b.at ? 1 : -1)), day = t => new Date(t).toLocaleDateString('en-GB');
+    $('shareList').innerHTML = L2.length ? L2.map(x => `<div class="objrow"><span${x.end ? ' class="k"' : ''}>${esc(x.name)} <span class="k">${x.end ? T2('đã ngừng', 'ended') + ' ' + day(x.end) : T2('từ', 'since') + ' ' + day(x.at)}</span></span>${x.end ? '' : `<button type="button" data-end="${esc(x.id)}" data-n="${esc(x.name)}">${T2('Ngừng', 'End access')}</button>`}</div>`).join('') : `<p class="k">${T2('Chưa có mã nào.', 'No codes yet.')}</p>`;
+  }
+  $('shareBtn').hidden = !ownCode();
+  $('shareBtn').addEventListener('click', () => { $('moreMenu').removeAttribute('open'); $('shareOut').innerHTML = $('shareList').innerHTML = ''; $('shareDlg').showModal(); shareShow().catch(shareErr); });
+  $('shareNew').addEventListener('submit', async e => { e.preventDefault(); const name = $('shareName').value.trim(); if (!name) return;
+    try { const { code } = await shareAsk({ name }); $('shareName').value = '';
+      $('shareOut').innerHTML = `<p>${T2(`Mã của ${esc(name)}. Hãy chép ngay, mã chỉ hiện một lần:`, `Code for ${esc(name)}. Copy it now, it is shown only once:`)}</p><div class="scrbar"><input id="shareCode" readonly value="${esc(code)}" aria-label="${T2('Mã', 'Code')}"><button type="button" data-copy="1">${T2('Chép', 'Copy')}</button></div>`;
+      $('shareCode').select(); await shareShow(); } catch (x) { shareErr(x); } });
+  $('shareDlg').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.copy) { $('shareCode').select(); try { await navigator.clipboard.writeText($('shareCode').value); b.textContent = T2('Đã chép', 'Copied'); } catch (x) { /* the code stays selected for Cmd+C */ } }
+    else if (b.dataset.end && confirm(T2(`Ngừng quyền xem của ${b.dataset.n}? Mã này sẽ không dùng lại được.`, `End access for ${b.dataset.n}? This code cannot be turned on again.`))) try { await shareAsk({ end: b.dataset.end }); $('shareOut').innerHTML = ''; await shareShow(); } catch (x) { shareErr(x); } });
 
   // ---------- symbol search, interval box, range bar, right-click menu, data table (18 Dec 2026: TradingView's shell) ----------
   // New labels are written in both languages in place (T2) and marked data-notr, so the phrase list leaves them alone.
