@@ -474,7 +474,7 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
       <button type="button" class="primary" id="alAdd">Thêm cảnh báo</button>
       <button type="button" id="alPerm" hidden>Bật thông báo trên máy tính</button>
       <div id="alList"></div>
-      <p class="anote">Cảnh báo lưu trong trình duyệt này và chỉ báo khi trang đang mở. Mỗi cảnh báo báo một lần, trừ khi chọn báo lặp lại.</p>
+      <p class="anote">Cảnh báo lưu trong trình duyệt này và báo khi trang đang mở. Riêng cảnh báo giá so với một mức (cổ phiếu, chỉ số Việt Nam, crypto) có chọn Gửi Telegram vẫn được gửi khi trang đã đóng. Mỗi cảnh báo báo một lần, trừ khi chọn báo lặp lại.</p>
     </div></details>
     <select id="layoutSel" aria-label="Bố cục" title="Bố cục: nhiều biểu đồ cạnh nhau"><option value="1">1 biểu đồ</option><option value="2">2 biểu đồ</option><option value="2v">2 biểu đồ (dọc)</option><option value="3">3 biểu đồ</option><option value="4">4 biểu đồ</option></select>
     <button type="button" id="dockBtn" aria-pressed="false" title="Bảng phụ: danh mục theo dõi, thông tin mã, sổ lệnh">Bảng phụ</button>
@@ -1844,8 +1844,9 @@ Xóa cảnh báo => Delete alert
 đang chờ => waiting
 đã báo => fired
 Chưa có cảnh báo. => No alerts yet.
-Cảnh báo lưu trong trình duyệt này và chỉ báo khi trang đang mở. Mỗi cảnh báo báo một lần, trừ khi chọn báo lặp lại. => Alerts are kept in this browser and fire only while the page is open. Each alert fires once unless it is set to repeat.
+Cảnh báo lưu trong trình duyệt này và báo khi trang đang mở. Riêng cảnh báo giá so với một mức (cổ phiếu, chỉ số Việt Nam, crypto) có chọn Gửi Telegram vẫn được gửi khi trang đã đóng. Mỗi cảnh báo báo một lần, trừ khi chọn báo lặp lại. => Alerts are kept in this browser and fire while the page is open. A price alert against a number (Vietnamese stocks and indices, crypto) with Send to Telegram ticked is also sent when the page is closed. Each alert fires once unless it is set to repeat.
 Báo lặp lại => Repeat
+chưa lưu trên máy chủ => not on the server yet
 lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(' => ')));
   const TR_RE = EN ? new RegExp([...VI2EN.keys()].sort((a, b) => b.length - a.length).map(k =>
     (/[\p{L}\p{N}]/u.test(k[0]) ? '(?<![\\p{L}\\p{N}])' : '') + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/[\p{L}\p{N}]/u.test(k[k.length - 1]) ? '(?![\\p{L}\\p{N}])' : '')).join('|'), 'gu') : null;
@@ -5883,12 +5884,37 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     al.on = !!al.rep; al.fired = Date.now();
     const msg = tr(`${al.sym}${al.tf ? ' ' + TF_LABEL[al.tf] : ''}: ${alertText(al)} (${fmtP(v)})`);
     beep(); toast('🔔 ' + msg);
-    if (al.tg && ssiCode()) fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/notify')}?code=${encodeURIComponent(ssiCode())}`, { method: 'POST', body: '🔔 ' + msg }).catch(() => {});   // text/plain: no preflight
+    if (al.tg && ssiCode() && onServer(al)) hits.push({ id: al.id, v });   // saveAlerts, which follows, reports it
+    else if (al.tg && ssiCode()) fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/notify')}?code=${encodeURIComponent(ssiCode())}`, { method: 'POST', body: '🔔 ' + msg }).catch(() => {});   // text/plain: no preflight
     try { if ('Notification' in window && Notification.permission === 'granted') new Notification(tr('Cảnh báo giá'), { body: msg, tag: al.id }); } catch (e) { /* phones without a service worker */ }
     if (document.hidden) document.title = '🔔 ' + msg;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = TITLE; });
-  function saveAlerts() { safeSet(ALERT_KEY, JSON.stringify(alerts.slice(-200))); renderAlerts(); alertLines(); }
+  function saveAlerts() { safeSet(ALERT_KEY, JSON.stringify(alerts.slice(-200))); renderAlerts(); alertLines(); syncAlerts(); }
+  // Price-against-a-number alerts to Telegram are also kept by the ta-relay Worker, which checks them every minute with
+  // the page closed. It alone messages for them: when this page sees one hit, it reports the price and the Worker sends
+  // it unless it already has. The whole list goes each time, so a failed call is mended by the next one.
+  const SYNC_KEY = 'pt-ta-sync', hits = []; let syncing = false, syncWait = 0;   // SYNC_KEY: the ids the Worker last confirmed
+  const onServer = al => !!al.tg && !al.tf && al.a === 'close' && typeof al.b === 'number' && (isCrypto(al.sym) || !GLOBAL.has(al.sym));
+  const postAlerts = (list, sent) => {
+    let dev = safeGet('pt-ta-dev'); if (!dev) safeSet('pt-ta-dev', dev = Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+    return fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/alerts')}?code=${encodeURIComponent(ssiCode())}`, { method: 'POST', body: JSON.stringify({ dev, list, hits: sent }) });   // text/plain: no preflight
+  };
+  async function syncAlerts(force) {
+    if (syncing || !ssiCode() || !force && Date.now() < syncWait) return;
+    const list = alerts.slice(-200).filter(onServer).map(al => ({ id: al.id, sym: vndCode(al.sym), op: al.op, b: al.b, rep: !!al.rep, on: al.on, prev: al.prev, fired: al.fired, txt: tr(`${al.sym}: ${alertText(al)}`) }));
+    const ids = list.map(x => x.id).join(), sent = hits.slice();
+    if (!sent.length && ids === (safeGet(SYNC_KEY) || '') && !(force && ids)) return;
+    syncing = true;
+    try {
+      const r = await postAlerts(list, sent); if (!r.ok) throw r.status;
+      const st = await r.json(); hits.splice(0, sent.length); safeSet(SYNC_KEY, ids); syncWait = 0;
+      loadAlerts();
+      for (const al of alerts) { const s = st[al.id]; if (s && s.fired > (al.fired || 0)) Object.assign(al, s); }   // fired while the page was closed
+      saveAlerts();
+    } catch (e) { syncWait = Date.now() + 60000; }
+    syncing = false; syncAlerts();   // whatever changed meanwhile
+  }
   function checkAlerts() {
     if (state.source !== 'vnd' || state.loading) return;
     loadAlerts();
@@ -5909,7 +5935,9 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
         saveAlerts(); } catch (e) { /* next minute */ }
     }
   }
-  setInterval(() => { if (EMBED == null || EMBED === '0') watchOthers(); }, 60000);   // one grid cell watches for all
+  if (EMBED == null || EMBED === '0') {   // one grid cell watches for all
+    setInterval(() => { watchOthers(); loadAlerts(); syncAlerts(true); }, 60000); setTimeout(() => syncAlerts(true));
+  }
   let aLines = [];
   function alertLines() {   // price alerts of the symbol on screen, as dashed coral lines
     for (const l of aLines) candle.removePriceLine(l); aLines = [];
@@ -5921,9 +5949,11 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     $('alertSum').textContent = n ? `Cảnh báo (${n})` : 'Cảnh báo';
     $('alPerm').hidden = !('Notification' in window) || Notification.permission !== 'default';
     const when = t => new Date(t).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const held = (safeGet(SYNC_KEY) || '').split(',');
     $('alList').innerHTML = alerts.length ? alerts.slice().reverse().map(al => `<div class="aitem${al.on ? '' : ' off'}"><b data-sym="${esc(al.sym)}">${esc(al.sym)}</b>`
       + `${al.tf ? `<span class="k">${esc(TF_LABEL[al.tf])}</span>` : ''}<span>${esc(alertText(al))}</span>`
       + `<span class="k">${al.on && al.rep && al.fired ? 'lặp lại, báo gần nhất ' + when(al.fired) : al.on ? 'đang chờ' : 'đã báo ' + when(al.fired)}</span>`
+      + `${al.on && al.tg ? `<span class="k">Telegram${onServer(al) && !held.includes(al.id) ? ': chưa lưu trên máy chủ' : ''}</span>` : ''}`
       + `<button type="button" data-al="${esc(al.id)}" title="Xóa cảnh báo" aria-label="Xóa cảnh báo">×</button></div>`).join('')
       : '<span class="k">Chưa có cảnh báo.</span>';
   }
@@ -6993,7 +7023,9 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   });
   $('ssiBtn').addEventListener('click', () => {
     const v = prompt(tr('Mã truy cập nguồn SSI (để trống để tắt)'), ssiCode());
-    if (v !== null) { safeSet('pt-ta-ssi', v.trim()); $('moreMenu').removeAttribute('open'); feedStart(); }
+    if (v !== null) {
+      if (!v.trim() && safeGet(SYNC_KEY)) { postAlerts([], []).catch(() => {}); safeSet(SYNC_KEY, ''); }   // no code: the Worker forgets this browser's alerts
+      safeSet('pt-ta-ssi', v.trim()); $('moreMenu').removeAttribute('open'); feedStart(); }
   });
 
   // ---------- symbol search, interval box, range bar, right-click menu, data table (18 Dec 2026: TradingView's shell) ----------
