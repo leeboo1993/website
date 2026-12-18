@@ -397,7 +397,7 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
 /* financials and recommendations */
 .dock { padding-right: 10px; } .dock thead th { background: var(--white); }
 .fpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 4px; font-size: 11px; } .fpbar button, .fpn button { font-size: 11px; padding: 3px 8px; } .fpn { margin: 0 0 4px; line-height: 1.6; }
-.fpwrap { overflow-x: auto; } .fptab { font-size: 11px; } .fptab :is(td, th):first-child { position: sticky; left: 0; background: var(--white); max-width: 124px; overflow: hidden; text-overflow: ellipsis; } .fptab td { font-variant-numeric: tabular-nums; } .fptab tr[data-fk] { cursor: pointer; } .fptab tr[data-fk]:hover td, .fptab tr.on td { background: var(--mist); }
+.fpwrap { overflow-x: auto; } .fptab { font-size: 11px; } .fptab :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--white); box-sizing: border-box; min-width: var(--nm, 0px); max-width: max(124px, var(--nm, 0px)); overflow: hidden; text-overflow: ellipsis; } .fptab td { font-variant-numeric: tabular-nums; } .fptab tr[data-fk] { cursor: pointer; } .fptab tr[data-fk]:hover td, .fptab tr.on td { background: var(--mist); }
 .fptab td button, .fptab td button[aria-pressed="true"] { border: 0; background: none; padding: 0; font-size: 11px; color: var(--fg); text-align: left; } .fptab tr.on td button { font-weight: 600; color: var(--accent); } .fptab .gr th { text-align: left; color: var(--muted); font-weight: 600; padding-top: 8px; position: static; max-width: none; }
 .recrow { display: grid; grid-template-columns: 50px minmax(0, 1fr) 36px 46px 40px; gap: 6px; align-items: baseline; padding: 3px 0; font-size: 11px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } .recrow :is(b, b + span) { text-align: right; } .recrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recrow.own { display: flex; gap: 8px; border: 0; font-size: 12px; } .recrow.own b { font-size: 15px; } .recwrap { max-height: 320px; overflow-y: auto; } .rchip.hold { background: var(--gray3); } .rchip { box-sizing: border-box; }
@@ -6427,7 +6427,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   }
   // ---------- financials and recommendations in the side panel (18 Dec 2026) ----------
   // Both read the same series as the indicators, so a figure in the panel and its line on the chart are one number.
-  const fp = { year: false, all: false, sig: {} }, nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const fp = { year: safeGet('pt-ta-fy') !== '0', all: false, sig: {}, at: '' }, nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const sign = (v, n = 1) => v == null || !isFinite(v) ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(n)}%`, dm = d => `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(2, 4)}`;
   const finOn = k => state.inds.find(i => i.type === 'fin' && paramsOf(i).k === k), indOn = t => state.inds.find(i => i.type === t);
   const plot = (inst, type, p) => { if (inst) state.inds = state.inds.filter(i => i !== inst); else state.inds.push(mk(type, p)); state.editing = null; renderEditor(); changed(); };
@@ -6438,15 +6438,22 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     if ($('dock').hidden) return; const x = state.sym, stock = isVnStock(x) && state.source === 'vnd', open = k => { const q = document.querySelector(`#dock > section[data-w="${k}"]`); return !q.hidden && !q.classList.contains('folded'); };
     $('finSym').textContent = $('recSym').textContent = stock ? x : '';
     if (!stock) { const t = `<span class="k">${T2('Chỉ có với cổ phiếu Việt Nam.', 'For Vietnamese stocks only.')}</span>`; put('finBody', t); put('recBody', t); return; }
-    if ($('fsDlg').open) fsDraw(true); if (open('fin')) put('finBody', finHtml()); if (open('rec')) put('recBody', recHtml());
+    if ($('fsDlg').open) fsDraw(true);
+    // opens at the newest period, then stays where the reader scrolled
+    if (open('fin')) { const wrap = () => document.querySelector('#finBody .fpwrap'), w0 = wrap(), x0 = w0 && w0.scrollLeft, at = `${x}|${fp.year}|${!!ssiCode()}|${((state.ext['lines:1'] || {}).status)}`;
+      put('finBody', finHtml()); const w = wrap(); if (w && w !== w0) {
+        const c = [...w.querySelectorAll('thead th')].map(q => q.getBoundingClientRect().width), room = w.clientWidth; let sum = 0; while (c.length > 1 && sum + c[c.length - 1] + c[0] <= room) sum += c.pop();
+        if (c.length > 1 && sum) w.style.setProperty('--nm', `${room - sum}px`);   // the names take the spare width, so no period is cut in half
+        w.scrollLeft = fp.at === at ? x0 ?? 1e6 : 1e6; fp.at = at; } }
+    if (open('rec')) put('recBody', recHtml());
   }
   function finHtml() {
     const K = ext('key') || {}, key = fp.year ? 'fin:1' : 'fin', q = ext(key), cell = (k, v) => `<span class="k">${k}</span><b>${v}</b>`, has = v => v != null && isFinite(v) && v !== 0;
     const top = `<div class="sigrid">${cell(T2('Vốn hóa', 'Mkt cap'), has(K.MARKETCAP) ? `${nf0.format(K.MARKETCAP / 1e9)} ${T2('tỷ', 'bn')}` : '–')}${cell('P/E', has(K.PRICE_TO_EARNINGS) ? K.PRICE_TO_EARNINGS.toFixed(1) : '–')}${cell('EPS', has(K.EPS_TR) ? nf0.format(K.EPS_TR) : '–')}${cell('P/B', has(K.PRICE_TO_BOOK) ? K.PRICE_TO_BOOK.toFixed(2) : '–')}${cell('BVPS', has(K.BVPS_CR) ? nf0.format(K.BVPS_CR) : '–')}${cell(T2('Cổ tức', 'Dividend'), has(K.DIVIDEND_YIELD) ? `${(100 * K.DIVIDEND_YIELD).toFixed(1)}%` : '–')}</div>`;
-    const tabs = `<div class="fpbar"><div class="seg" role="group"><button type="button" data-fy="0" aria-pressed="${!fp.year}">${T2('Quý', 'Quarter')}</button><button type="button" data-fy="1" aria-pressed="${fp.year}">${T2('Năm', 'Year')}</button></div><span class="k">${T2('tỷ đồng · bấm một dòng để vẽ', 'VND bn · click a line to plot it')}</span></div>`;
+    const tabs = `<div class="fpbar"><div class="seg" role="group"><button type="button" data-fy="0" aria-pressed="${!fp.year}">${T2('Quý', 'Quarter')}</button><button type="button" data-fy="1" aria-pressed="${fp.year}">${T2('Năm và dự báo', 'Year + forecast')}</button></div><span class="k">${T2('tỷ đồng · bấm một dòng để vẽ', 'VND bn · click a line to plot it')}</span></div>`;
     if (!q || !q.length) return top + tabs + wait(key, T2('VNDirect chưa có báo cáo của mã này.', 'VNDirect has no statements for this stock.'));
-    const a = fsRows(fp.year), P2 = fp.year ? a.slice(-(6 + a.filter(x => x.f).length)).reverse() : a.slice(-8).reverse();
-    return `${top}${tabs}<div class="fpwrap">${fsTable(P2, fp.year, inSum)}</div><div class="fpbar"><button type="button" data-full="1">${T2('Báo cáo đầy đủ', 'Full statements')}</button><button type="button" data-full="1">${T2('+ Thêm, bớt dòng', '+ Add or remove lines')}</button></div>`;
+    const a = fsRows(fp.year), P2 = a.slice(fp.year ? -(6 + a.filter(x => x.f).length) : -8);   // oldest to newest, our forecasts last
+    return `${top}${tabs}<div class="fpwrap">${fsTable(P2, fp.year, inSum)}</div>${fp.year && !ssiCode() ? `<p class="fpn k">${T2('Cột dự báo cần mã truy cập.', 'Forecast columns need the access code.')} <button type="button" data-code="1">${T2('Nhập mã', 'Enter code')}</button></p>` : ''}<div class="fpbar"><button type="button" data-full="1">${T2('Báo cáo đầy đủ', 'Full statements')}</button><button type="button" data-full="1">${T2('+ Thêm, bớt dòng', '+ Add or remove lines')}</button></div>`;
   }
   // Filed periods, oldest first; the years carry our forecasts when the code is there. EPS on today's share count, so that
   // it compares with the adjusted price.
@@ -6499,7 +6506,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     return h + `<div class="recwrap">${rows.slice(0, 300).map(x => `<div class="recrow"><span class="k">${dm(x.d)}</span><span>${esc(x.b)}</span>${chipOf(x.c) || '<span></span>'}<b>${fmtP(x.tp)}</b>${ud(up(x.tp))}</div>`).join('')}</div>${code ? '' : `<p class="fpn k">${T2('Nguồn công khai, chậm khoảng một tuần.', 'Public feed, about a week late.')}</p>`}`;
   }
   $('finBody').addEventListener('click', e => { const t = e.target.closest('[data-fy]'), q = e.target.closest('[data-fk]');
-    if (e.target.closest('[data-full]')) { $('fsDlg').showModal(); fsDraw(); } else if (t) { fp.year = t.dataset.fy === '1'; fpDraw(); } else if (q && q.dataset.fk !== 'eps') plot(finOn(q.dataset.fk), 'fin', { k: q.dataset.fk }); });
+    if (e.target.closest('[data-full]')) { $('fsDlg').showModal(); fsDraw(); } else if (e.target.closest('[data-code]')) $('ssiBtn').click(); else if (t) { fp.year = t.dataset.fy === '1'; safeSet('pt-ta-fy', t.dataset.fy); fpDraw(); } else if (q && q.dataset.fk !== 'eps') plot(finOn(q.dataset.fk), 'fin', { k: q.dataset.fk }); });
   $('recBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.code) $('ssiBtn').click(); else if (b.dataset.all) { fp.all = !fp.all; fpDraw(); } else if (b.dataset.pl) plot(indOn(b.dataset.pl), b.dataset.pl, {}); });
   // New calls come in while the page is open: every 5 minutes both sources are asked again, and a new one is announced.
