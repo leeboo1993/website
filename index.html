@@ -385,6 +385,28 @@ tbody tr[data-i]:hover { background: var(--panel); }
 @media (max-height: 460px) { html.embed .rail button { height: 19px; } html.embed .rail { gap: 0; padding-top: 0; } html.embed .rail .rsep { display: none; } html.embed .rail button svg { width: 15px; height: 15px; } }
 html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { display: none !important; } .chartrow:fullscreen #chart { height: calc(100vh - 56px); }
 @media (max-width: 720px) { #chart { height: max(420px, calc(100svh - 170px)); } #scan { width: 100vw; } body.scanon .wrap { margin-right: 0; } .stbody { grid-template-columns: 1fr; overflow-y: auto; } .stform, .stout { overflow: visible; } .stout { order: -1; } #stTabs { max-width: 100%; overflow-x: auto; } #stTabs button { white-space: nowrap; flex: none; } #stp { height: auto; } .stcols { grid-template-columns: minmax(0, 1fr); overflow-x: auto; } .symrow { grid-template-columns: 84px 1fr auto 28px; } .symrow .sf { display: none; } .rangebar { overflow-x: auto; } #rangeBtns { white-space: nowrap; } #clock { display: none; } }
+/* One look for every section (18 Dec 2026): the side panel sets it. Headings small and grey over a hairline, pill chips,
+   plain weight in boxes, borderless close buttons; the strategy tester, the filter and the dialogs follow. */
+.sthead h3, .scrhead h3, .keysdlg h3, .tfdlg h3 { font-size: 13px; font-weight: 600; color: var(--accent); } .scrhead { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+#stClose, #scan .scrhead button, .scrhead button { border: 0; background: none; color: var(--muted); font-size: 14px; padding: 2px 6px; line-height: 1.2; } :is(#stClose, .scrhead button):hover { background: var(--mist); color: var(--fg); }
+.stlab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 600; color: var(--muted); } .stform > .stlab:first-child { margin-top: 0; } .stlab select { font-weight: 400; font-size: 11px; padding: 1px 4px; border-color: transparent; background: transparent; color: var(--muted); }
+.stform { padding-right: 14px; border-right: 1px solid var(--line); } .stgrid { grid-template-columns: 112px 1fr; font-size: 12px; } .stgrid :is(input[type=number], input[type=date], select) { box-sizing: border-box; height: 27px; } .stgrid > select, .stgrid > input { justify-self: start; min-width: 66px; }
+.cchip, .cadd, .pills button { border-radius: 999px; } .cchip button { padding: 3px 4px 3px 10px; } .cchip button:last-child { padding: 3px 9px 3px 3px; } .cchip:hover { border-color: var(--gray1); } .cchip.on { background: var(--mist); } .cadd { border-color: var(--gray1); padding: 3px 10px; } .pills button { padding: 3px 10px; } .ready { font-size: 11px; color: var(--muted); max-width: 190px; }
+.stkpi { gap: 10px 28px; padding: 2px 0 10px; border-bottom: 1px solid var(--line); } .stkpi b { font-size: 15px; } .stverd { color: var(--muted); } .stcols h4, .dock h4 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; color: var(--muted); } .stcols h4:first-child, .dock h4:first-child { margin-top: 0; }
+.pattab td, .pattab th { border-bottom: 1px solid var(--line); } .scrtab th { font-size: 11px; font-weight: 600; } .scrtab :is(td, th):last-child { padding-right: 8px; } .scrbar { gap: 6px 10px; } .scrbar label { color: var(--muted); } .scrbar input { color: var(--fg); }
+/* financials and recommendations */
+.dock { padding-right: 10px; } .dock thead th { background: var(--white); }
+.fpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 4px; font-size: 11px; } .fpbar button, .fpn button { font-size: 11px; padding: 3px 8px; } .fpn { margin: 0 0 4px; line-height: 1.6; }
+.fpwrap { overflow-x: auto; } .fptab { font-size: 11px; } .fptab :is(td, th):first-child { position: sticky; left: 0; background: var(--white); max-width: 124px; overflow: hidden; text-overflow: ellipsis; } .fptab td { font-variant-numeric: tabular-nums; } .fptab tr[data-fk] { cursor: pointer; } .fptab tr[data-fk]:hover td, .fptab tr.on td { background: var(--mist); }
+.fptab td button, .fptab td button[aria-pressed="true"] { border: 0; background: none; padding: 0; font-size: 11px; color: var(--fg); text-align: left; } .fptab tr.on td button { font-weight: 600; color: var(--accent); } .fptab .gr th { text-align: left; color: var(--muted); font-weight: 600; padding-top: 8px; position: static; max-width: none; }
+.recrow { display: grid; grid-template-columns: 50px minmax(0, 1fr) 36px 46px 40px; gap: 6px; align-items: baseline; padding: 3px 0; font-size: 11px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; } .recrow :is(b, b + span) { text-align: right; } .recrow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recrow.own { display: flex; gap: 8px; border: 0; font-size: 12px; } .recrow.own b { font-size: 15px; } .recwrap { max-height: 320px; overflow-y: auto; } .rchip.hold { background: var(--gray3); } .rchip { box-sizing: border-box; }
+.recbar { display: flex; gap: 2px; height: 5px; margin: 4px 0; } .recbar i { border-radius: 2px; } .recbar .buy { background: var(--good); } .recbar .hold { background: var(--gray1); } .recbar .sell { background: var(--bad); }
+.condbar { flex-wrap: nowrap; } .condbar .conds { flex: 1; min-width: 0; } .scpick select { flex: 1 1 240px; min-width: 0; font-weight: 600; } .scflt .menu { display: grid; gap: 8px; padding: 10px 12px; min-width: 210px; } .scflt .menu label { display: flex; align-items: center; gap: 6px; justify-content: space-between; } .scrbar select { max-width: 220px; } .scpick select { max-width: none; }
+#fsDlg { width: min(1180px, 96vw); } .fswrap { max-height: min(70vh, 760px); overflow: auto; } .fswrap .fptab :is(td, th):first-child { max-width: none; z-index: 1; } .fswrap thead th { position: sticky; top: 0; background: var(--white); z-index: 2; } .fswrap thead th:first-child { z-index: 3; } .fswrap .fptab { font-size: 12px; margin-right: 12px; width: calc(100% - 12px); } .fswrap .fptab :is(td, th) { white-space: nowrap; }
+@media (min-width: 721px) { .symrow { grid-template-columns: 178px 1fr auto 120px 30px; } } .symrow .sc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fptab .pin, .fptab .pin[aria-pressed="true"] { display: inline-block; width: 18px; margin-right: 4px; text-align: center; color: var(--gray3); font-weight: 400; } .fptab .pin[aria-pressed="true"] { color: var(--good); font-weight: 600; } .fptab .pin:hover { color: var(--accent); }
+.fptab .fc { background: var(--mist); } .fptab thead .fc { color: var(--accent); } .fptab .sum td, .fptab .sum button { font-weight: 600; } .fptab .gr th:first-child { position: sticky; left: 0; }
 </style>
 
 </head>
@@ -537,10 +559,7 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
   </dialog>
   <dialog id="viewDlg" class="scrdlg">
     <div class="scrhead"><h3>Phân tích thống kê <span id="viewSym" class="k"></span></h3><form method="dialog"><button aria-label="Đóng">×</button></form></div>
-    <div class="seg viewtabs" id="viewTabs" role="group" aria-label="Chọn phân tích">
-      <button type="button" data-v="season">Mùa vụ</button><button type="button" data-v="acf">Tự tương quan</button><button type="button" data-v="hist">Phân phối lợi suất</button>
-      <button type="button" data-v="spec">Phổ chu kỳ</button><button type="button" data-v="rrg">RRG</button><button type="button" data-v="pnf">Điểm và hình (P&amp;F)</button>
-      <button type="button" data-v="eqv">Equivolume</button><button type="button" data-v="fwd">Lợi suất sau tín hiệu</button></div>
+    <select id="viewTabs" aria-label="Chọn phân tích"><option value="season">Mùa vụ</option><option value="acf">Tự tương quan</option><option value="hist">Phân phối lợi suất</option><option value="spec">Phổ chu kỳ</option><option value="rrg">RRG</option><option value="pnf">Điểm và hình (P&amp;F)</option><option value="eqv">Equivolume</option><option value="fwd">Lợi suất sau tín hiệu</option></select>
     <div id="viewOpts" class="scrbar"></div><div id="viewBody"></div><p id="viewNote" class="k" style="font-size:11px;margin:6px 0 0"></p>
   </dialog>
   <dialog id="tplDlg" class="keysdlg">
@@ -589,6 +608,8 @@ html.embed :is(#rangeBar, #scan, #stp, #scrBtn, #stBtn, #cmpBtn, #sigBtn) { disp
         <div id="wlList"></div>
       </section>
       <section data-w="si"><h3>Thông tin mã <span id="siSym" class="k"></span></h3><div id="siBody"></div></section>
+      <section data-w="fin"><h3>Báo cáo tài chính <span id="finSym" class="k"></span></h3><div id="finBody" data-notr></div></section>
+      <section data-w="rec"><h3>Khuyến nghị <span id="recSym" class="k"></span></h3><div id="recBody" data-notr></div></section>
       <section data-w="ob"><h3>Sổ lệnh <span id="obSrc" class="k"></span></h3><div id="obBody"></div></section>
       <section data-w="news"><h3>Tin tức <span id="newsSym" class="k"></span></h3>
         <div class="seg newstabs" id="newsTabs" role="group" aria-label="Nguồn tin"><button type="button" data-nt="vi">Việt Nam</button><button type="button" data-nt="en">Quốc tế</button><button type="button" data-nt="vnd">Công bố</button></div>
@@ -1314,6 +1335,8 @@ Thêm mã vào danh mục => Add a symbol to the watchlist
 Thêm mã… => Add symbol…
 Bỏ khỏi danh mục => Remove from the watchlist
 Thông tin mã => Symbol info
+Báo cáo tài chính => Financials
+Khuyến nghị => Recommendations
 Sổ lệnh => Order book
 Tham chiếu => Reference
 Trần => Ceiling
@@ -3017,6 +3040,11 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       const codes = [...new Set(state.inds.filter(i => i.on && i.type === 'cmp').map(i => cmpCode(paramsOf(i))))];
       const ink = c.line === C.ocean ? CMP_INK[Math.max(0, codes.indexOf(code)) % CMP_INK.length] : c.line;
       const o = L(code, b || N(R.c.length), ink, p.w); o.tag = code; return { out: [o] }; } });
+  def({ id: 'own', name: T2('Mã hoặc chuỗi vĩ mô ở khung riêng', 'Another symbol or macro series in its own pane'), group: 'So sánh', overlay: false,
+    help: T2('Bất kỳ mã nào trên trang này: cổ phiếu, chỉ số, hàng hóa, US_10Y, POL_US, VN_CPI_YOY… Số vĩ mô vẽ ở cuối kỳ của nó, tức là trước ngày công bố.', 'Any symbol on this page: a stock, an index, a commodity, US_10Y, POL_US, VN_CPI_YOY… A macro figure is drawn at the end of its period, which is before its release date.'),
+    text: [{ k: 'sym', label: T2('Mã', 'Symbol'), def: 'US_10Y' }], params: [], colors: [col('line', T2('Đường', 'Line'), C.ocean)],
+    label: p => { const x = String(p.sym || '').trim().toUpperCase(), g = GLOBAL.get(x); return g ? `${g.name}${g.unit ? ` (${g.unit})` : ''}` : x; },
+    calc: (R, p, c) => { const x = String(p.sym || '').trim().toUpperCase(), b = x ? R.bench(x) : null; return { out: [Object.assign(L(x, b || N(R.c.length), c.line, 2), { tag: x, step: isMac(x) })] }; } });
   function cmpCode(p) { return String(p.sym || '').trim().toUpperCase() || state.bench; }
 
   // Định giá & ngành: daily P/E and P/B from VNDirect (from late 2017), against the stock's ICB peers.
@@ -3051,17 +3079,42 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     const prev = d => { const y = +d.slice(0, 4); return { '03': `${y - 1}-12-31`, '06': `${y}-03-31`, '09': `${y}-06-30`, '12': `${y}-09-30` }[d.slice(5, 7)]; };
     return new Map(q.map(x => { let d = x.d, t = 0; for (let i = 0; i < 4; i++, d = prev(d)) { const v = m.get(d); if (v == null) return [x.d, null]; t += v; } return [x.d, t]; }));
   }
+  // Statement lines: key, name, group, % or bn, what it is summed over ('f' a flow, 's' a balance), VNDirect's item code.
+  const FS = [['rev', T2('Doanh thu', 'Revenue'), 'is', '', 'f', 21001], ['gwp', T2('Phí bảo hiểm gốc', 'Gross written premium'), 'is', '', 'f', 21410], ['cogs', T2('Giá vốn', 'Cost of sales'), 'is', '', 'f', 22100], ['gp', T2('Lợi nhuận gộp', 'Gross profit'), 'is', '', 'f', 23100],
+    ['brk', T2('Môi giới', 'Brokerage'), 'is', '', 'f', 621110], ['mgi', T2('Lãi cho vay ký quỹ', 'Margin lending income'), 'is', '', 'f', 700044], ['fvg', T2('Lãi từ FVTPL', 'Gains on FVTPL assets'), 'is', '', 'f', 700039],
+    ['nii', T2('Thu nhập lãi thuần', 'Net interest income'), 'is', '', 'f', 421900], ['fee', T2('Lãi thuần dịch vụ', 'Net fee income'), 'is', '', 'f', 423200], ['toi', T2('Tổng thu nhập hoạt động', 'Total operating income'), 'is', '', 'f', 421701],
+    ['sell', T2('Chi phí bán hàng', 'Selling expenses'), 'is', '', 'f', 22110], ['opex', T2('Chi phí quản lý, hoạt động', 'Admin, operating costs'), 'is', '', 'f', 22200], ['ppop', T2('LN trước dự phòng', 'Pre-provision profit'), 'is', '', 'f', 88888], ['prov', T2('Chi phí dự phòng', 'Provisions'), 'is', '', 'f'],
+    ['ebitda', 'EBITDA', 'is', '', 'f'], ['dep_a', T2('Khấu hao', 'Depreciation'), 'is', '', 'f', 22230], ['fi', T2('Doanh thu tài chính', 'Financial income'), 'is', '', 'f', 21500], ['fe', T2('Chi phí tài chính', 'Financial expenses'), 'is', '', 'f', 22500], ['int', T2('Trong đó lãi vay', 'Of which interest'), 'is', '', 'f', 22510],
+    ['op', T2('Lãi từ HĐKD', 'Operating profit'), 'is', '', 'f', 23110], ['pbt', T2('LN trước thuế', 'Profit before tax'), 'is', '', 'f', 23800], ['tax', T2('Thuế TNDN', 'Income tax'), 'is', '', 'f', 22070], ['pat', T2('LN sau thuế', 'Profit after tax'), 'is', '', 'f', 23003], ['np', T2('LN ròng cổ đông mẹ', 'Net profit to parent'), 'is', '', 'f', 23000],
+    ['eps', T2('EPS (đồng)', 'EPS (VND)'), 'is', '', 'f'],
+    ['rg', T2('Tăng trưởng DT', 'Revenue growth'), 'ra', '%'], ['ng', T2('Tăng trưởng LN', 'Profit growth'), 'ra', '%'], ['gm', T2('Biên gộp', 'Gross margin'), 'ra', '%'], ['em', T2('Biên EBITDA', 'EBITDA margin'), 'ra', '%'], ['nm', T2('Biên ròng', 'Net margin'), 'ra', '%'], ['roe', T2('ROE, 4 quý', 'ROE, 4 quarters'), 'ra', '%'], ['roa', T2('ROA, 4 quý', 'ROA, 4 quarters'), 'ra', '%'],
+    ['cir', T2('Chi phí / thu nhập', 'Cost / income'), 'ra', '%'], ['ldr', T2('Cho vay / tiền gửi', 'Loans / deposits'), 'ra', '%'], ['cr', T2('Thanh toán hiện hành', 'Current ratio'), 'ra', '%'], ['de', T2('Nợ vay / vốn CSH', 'Debt / equity'), 'ra', '%'],
+    ['cash', T2('Tiền', 'Cash'), 'bs', '', 's', 11100], ['sti', T2('Đầu tư ngắn hạn', 'Short-term investments'), 'bs', '', 's', 11200], ['rec', T2('Phải thu', 'Receivables'), 'bs', '', 's', 11300], ['inv', T2('Tồn kho', 'Inventories'), 'bs', '', 's', 11400], ['ca', T2('Tài sản ngắn hạn', 'Current assets'), 'bs', '', 's', 11000],
+    ['fa', T2('Tài sản cố định', 'Fixed assets'), 'bs', '', 's', 12200], ['cip', T2('Xây dựng dở dang', 'Construction in progress'), 'bs', '', 's', 12440], ['lti', T2('Đầu tư dài hạn', 'Long-term investments'), 'bs', '', 's', 12500], ['fv', T2('Tài sản FVTPL', 'FVTPL assets'), 'bs', '', 's', 11210],
+    ['loan', T2('Cho vay khách hàng', 'Customer loans'), 'bs', '', 's', 412100], ['sec', T2('Chứng khoán đầu tư', 'Investment securities'), 'bs', '', 's', 412300], ['ta', T2('Tổng tài sản', 'Total assets'), 'bs', '', 's', 14400], ['dep', T2('Tiền gửi khách hàng', 'Customer deposits'), 'bs', '', 's', 413300], ['cp', T2('Giấy tờ có giá', 'Valuable papers'), 'bs', '', 's', 413600],
+    ['debt', T2('Nợ vay', 'Borrowings'), 'bs', '', 's'], ['liab', T2('Nợ phải trả', 'Total liabilities'), 'bs', '', 's', 13000], ['eq', T2('Vốn chủ sở hữu', 'Equity'), 'bs', '', 's', 14000],
+    ['ocf', T2('Dòng tiền kinh doanh', 'Operating cash flow'), 'cf', '', 'f', 32000], ['capex', T2('Chi đầu tư TSCĐ', 'Capital spending'), 'cf', '', 'f', 32100], ['fcf', T2('Dòng tiền tự do', 'Free cash flow'), 'cf', '', 'f'], ['cfi', T2('Dòng tiền đầu tư', 'Investing cash flow'), 'cf', '', 'f', 33000], ['cff', T2('Dòng tiền tài chính', 'Financing cash flow'), 'cf', '', 'f', 34000], ['divp', T2('Cổ tức đã trả', 'Dividends paid'), 'cf', '', 'f', 33600]];
+  const FSX = { 13110: 'sb', 13340: 'lb', 13100: 'cl' }, FS_OF = Object.fromEntries(FS.filter(x => x[5]).map(x => [x[5], x[0]])), FSR = Object.fromEntries(FS.map(x => [x[0], x]));
+  const BNK = ['nii', 'fee', 'toi', 'ppop', 'prov', 'loan', 'sec', 'dep', 'cp', 'cir', 'ldr'], GOODS = ['cogs', 'sell', 'ebitda', 'dep_a', 'gm', 'em', 'rec', 'inv', 'ca', 'cr', 'cip', 'capex', 'fcf', 'int'];
+  const FS_HIDE = { bank: ['rev', 'gwp', 'gp', 'brk', 'mgi', 'fvg', 'op', 'fi', 'fe', 'cash', 'sti', 'lti', 'fv', 'debt', 'de', ...GOODS], sec: ['gwp', 'sti', 'lti', ...BNK, ...GOODS], ins: ['brk', 'mgi', 'fvg', 'fv', 'op', ...BNK, ...GOODS], std: ['gwp', 'brk', 'mgi', 'fvg', 'fv', ...BNK] };
+  const FS_STD = ['rev', 'gwp', 'gp', 'brk', 'mgi', 'nii', 'toi', 'ppop', 'prov', 'ebitda', 'pbt', 'np', 'eps', 'rg', 'ng', 'gm', 'nm', 'roe', 'cir', 'de', 'ldr', 'inv', 'loan', 'dep', 'ta', 'debt', 'eq', 'ocf', 'capex'];   // the summary as it starts; the full window shows every line and adds or removes them
+  let fsMine = (() => { try { const a = JSON.parse(safeGet('pt-ta-fs') || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; } })();   // the reader's own summary
+  const inSum = k => (fsMine || FS_STD).includes(k);
+  const fsKind = q => q.some(x => x.nii != null) ? 'bank' : q.some(x => x.brk > 0) ? 'sec' : q.some(x => x.gwp > 0) ? 'ins' : 'std';
   const FIN_M = [['np', T2('Lợi nhuận ròng', 'Net profit')], ['rev', T2('Doanh thu', 'Revenue')], ['np', T2('Tăng trưởng lợi nhuận', 'Profit growth')], ['rev', T2('Tăng trưởng doanh thu', 'Revenue growth')], ['gp', T2('Biên gộp', 'Gross margin')], ['np', T2('Biên ròng', 'Net margin')]];
   def({ id: 'fin', name: T2('Kết quả kinh doanh quý', 'Quarterly results'), group: 'Cơ bản & dự báo', overlay: false,
-    help: T2('Số của VNDirect, hiện từ ngày có kết quả. Cột đậm: cao hơn cùng kỳ; cột nhạt: thấp hơn. Doanh thu của ngân hàng là thu nhập lãi thuần. Trước 2018 nhiều quý không có ngày công bố, khi đó tính 45 ngày sau cuối quý.',
-      'VNDirect figures, shown from the day the result came out. Dark columns: above a year earlier; light: below. For banks, revenue is net interest income. Before 2018 many quarters have no release date; those count from 45 days after the quarter ends.'),
+    help: T2('Số của VNDirect, hiện từ ngày có kết quả. Cột đậm: cao hơn cùng kỳ; cột nhạt: thấp hơn. Doanh thu của ngân hàng là tổng thu nhập hoạt động. Trước 2018 nhiều quý không có ngày công bố, khi đó tính 45 ngày sau cuối quý.',
+      'VNDirect figures, shown from the day the result came out. Dark columns: above a year earlier; light: below. For banks, revenue is total operating income. Before 2018 many quarters have no release date; those count from 45 days after the quarter ends.'),
     params: [pr('m', T2('Chỉ tiêu (0 lợi nhuận ròng, 1 doanh thu, 2 tăng trưởng lợi nhuận %, 3 tăng trưởng doanh thu %, 4 biên gộp %, 5 biên ròng %)', 'Figure (0 net profit, 1 revenue, 2 profit growth %, 3 revenue growth %, 4 gross margin %, 5 net margin %)'), 0, 0, 5),
       pr('ttm', T2('Kỳ (0 từng quý, 1 bốn quý gần nhất)', 'Period (0 single quarter, 1 last four quarters)'), 0, 0, 1)],
+    text: [{ k: 'k', label: T2('Dòng trong bảng Báo cáo tài chính (tự điền khi bấm một dòng; để trống = dùng số ở trên)', 'Line from the Financials panel (filled in when you click one; empty = use the number above)'), def: '' }],
     colors: [col('line', T2('Đường', 'Line'), C.navy)],
-    label: p => `${FIN_M[p.m][1]}${p.m > 1 ? ' %' : T2(' (tỷ)', ' (bn)')}${p.ttm ? T2(' · 4 quý', ' · 4 quarters') : ''}`,
+    label: p => FSR[p.k] ? `${FSR[p.k][1]}${FSR[p.k][3] ? ' %' : T2(' (tỷ)', ' (bn)')}${p.ttm && FSR[p.k][4] === 'f' ? T2(' · 4 quý', ' · 4 quarters') : ''}` : `${FIN_M[p.m][1]}${p.m > 1 ? ' %' : T2(' (tỷ)', ' (bn)')}${p.ttm ? T2(' · 4 quý', ' · 4 quarters') : ''}`,
     calc: (R, p, c) => {
-      const q = R.ext('fin'), n = R.c.length, name = FIN_M[p.m][1]; if (!q || !q.length) return { out: [L(name, N(n), c.line)] };
-      const v = finVals(q, FIN_M[p.m][0], p.ttm), rev = p.m > 3 && finVals(q, 'rev', p.ttm), yoy = x => grow(v.get(x.d), v.get(ago(x.d, 1)));
+      const q = R.ext('fin'), n = R.c.length, K = FSR[p.k], name = K ? K[1] : FIN_M[p.m][1]; if (!q || !q.length) return { out: [L(name, N(n), c.line)] };
+      if (K && K[3]) return { out: [ST(name, R.align(finPick(q, x => x[p.k])), c.line, 2)], levels: /^[rn]g$/.test(p.k) ? ZERO : [] };
+      const m = p.m; if (K) p = { ...p, m: 0 };
+      const v = finVals(q, K ? p.k : FIN_M[m][0], p.ttm && (!K || K[4] === 'f')), rev = p.m > 3 && finVals(q, 'rev', p.ttm), yoy = x => grow(v.get(x.d), v.get(ago(x.d, 1)));
       if (p.m > 3) return { out: [ST(name, R.align(finPick(q, x => rev.get(x.d) > 0 && v.get(x.d) != null ? 100 * v.get(x.d) / rev.get(x.d) : null)), c.line, 2)] };
       const at = R.align(series1(q.map(x => x.pub), q)), val = at.map(x => x ? (p.m > 1 ? yoy(x) : v.get(x.d) ?? null) : null);
       const up = at.map(x => x ? v.get(x.d) >= v.get(ago(x.d, 1)) : false), last = at[n - 1];
@@ -3084,7 +3137,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       return { out: [0.5, 0.25, 0.75, 0.05, 0.95].map((k, i) => { const x = m[Math.round(k * (m.length - 1))]; return Object.assign(L(`${x.toFixed(1)}x`, base.map(b => b > 0 ? b * x : null), i ? i < 3 ? c.in : c.out : c.mid, i ? 1 : 2, i > 2 ? 2 : 0), { tag: `${x.toFixed(1)}x`, fit }); }) };
     } });
   // The desk's own calls and forecasts, read through the Worker with the access code (the page itself holds none of them).
-  const DESK = () => `desk:${ssiCode() ? 1 : 0}`, NEED = T2('cần mã truy cập', 'needs the access code');
+  const DESK = () => `desk:${ssiCode() ? 1 : 0}`, REC = () => `rec:${ssiCode() ? 1 : 0}`, NEED = T2('cần mã truy cập', 'needs the access code');
   const deskNote = d => !ssiCode() ? ` · ${NEED}` : d && d.status === 'ok' && d.none ? T2(' · chưa có', ' · none') : '';
   const DESK_HELP = T2('Cần mã truy cập: Khác → Nguồn SSI. Lịch sử bắt đầu từ cuối tháng 8/2026.', 'Needs the access code: More → SSI source. History starts in late August 2026.');
   def({ id: 'dtp', name: T2('Giá mục tiêu và khuyến nghị', 'Target price and ratings'), group: 'Cơ bản & dự báo', overlay: true, fmt: 'price', help: DESK_HELP,
@@ -3096,6 +3149,22 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       // an old target far off the price (an early model, since replaced) keeps its label but does not stretch the scale
       const tp = at.map(x => x && x.tp || null), fit = tp.filter((v, i) => v && (v === tp[n - 1] || v / R.c[i] > 0.3 && v / R.c[i] < 2));
       return { out: [Object.assign(ST(name, tp, c.line, 2, 2), { fit: fit.length ? [Math.min(...fit), Math.max(...fit)] : null })].concat(p.mk ? [MARKS(marks)] : []) };
+    } });
+  def({ id: 'btp', name: T2('Mục tiêu của các công ty chứng khoán', 'Broker targets and ratings'), group: 'Cơ bản & dự báo', overlay: true, fmt: 'price',
+    help: T2('Đường đậm: trung vị của mục tiêu mới nhất từ mỗi công ty trong 12 tháng; nét đứt: thấp nhất và cao nhất. Nguồn công khai của VNDirect chậm khoảng một tuần; có mã truy cập thì thêm các báo cáo hệ thống đã đọc.',
+      'Bold line: the median of each broker\'s latest target of the past 12 months; dashed: the lowest and highest. VNDirect\'s public feed runs about a week late; with the access code the reports our system has read are added.'),
+    params: [pr('mk', T2('Ghi khuyến nghị trên nến (0/1)', 'Mark ratings on the candles (0/1)'), 1, 0, 1), pr('rg', T2('Vẽ thấp nhất, cao nhất (0/1)', 'Draw the low and high (0/1)'), 1, 0, 1)],
+    colors: [col('mid', T2('Trung vị', 'Median'), C.teal), col('out', T2('Thấp và cao', 'Low and high'), C.gray2)], label: () => T2('Mục tiêu các CTCK', 'Broker targets'),
+    calc: (R, p, c) => {
+      const d = R.ext(REC()), n = R.c.length, name = T2('CTCK', 'Brokers'); if (!d || !d.length) return { out: [L(name, N(n), c.mid)] };
+      const today = todayVN(), days = [...new Set(d.flatMap(x => [x.d, ago(x.d, -1)]))].filter(x => x <= today).sort(), at = days.map(x => recAt(d, x)), al = f => R.align(series1(days, at.map(f)));
+      const mid = al(x => x.mid), lo = al(x => x.lo), hi = al(x => x.hi), near = (v, i) => v && v / R.c[i] > 0.4 && v / R.c[i] < 2.2, fit = mid.filter(near), ft = fit.length ? [Math.min(...fit), Math.max(...fit)] : null;
+      const marks = [], was = new Map(), T = R.t.map(dayOf), big = /[WMQY]$/.test(state.tf);   // the first candle that could trade on it, or the week or month that holds it
+      for (const x of d) { const o = was.get(x.b); was.set(x.b, x); if (o && o.c === x.c && Math.abs(o.tp / x.tp - 1) < 0.01) continue;
+        let i = T.findIndex(t => t >= x.d); if (big) i = i < 0 ? n - 1 : T[i] > x.d ? i - 1 : i; if (i < 0 || x.d < T[0]) continue; const m = marks.find(y => y.i === i);
+        if (m) m.text = m.text.replace(/( \+\d+)?$/, z => ` +${(+z.slice(2) || 0) + 1}`); else marks.push({ i, dir: x.c || 0, color: x.c === 1 ? C.up : x.c === -1 ? C.down : C.gray3, text: `${x.b} ${fmtP(x.tp)}` }); }
+      const o = (t, v, col2, w, st2) => Object.assign(ST(t, v, col2, w, st2), { fit: ft });
+      return { out: [o(name, mid, c.mid, 2, 0)].concat(p.rg ? [o(T2('Thấp', 'Low'), lo, c.out, 1, 2), o(T2('Cao', 'High'), hi, c.out, 1, 2)] : [], p.mk ? [MARKS(marks)] : []) };
     } });
   const FC_M = [['npatmi', T2('lợi nhuận ròng (tỷ)', 'net profit (bn)')], ['revenue', T2('doanh thu (tỷ)', 'revenue (bn)')], ['eps', 'EPS'], ['roe', 'ROE %']];
   def({ id: 'dfc', name: T2('Dự báo thay đổi theo thời gian', 'Forecast revisions'), group: 'Cơ bản & dự báo', overlay: false,
@@ -3685,10 +3754,43 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   function finRows(data) {
     const m = new Map(), day = t => new Date(t).toISOString().slice(0, 10);
     for (const x of data) { const q = m.get(x.fiscalDate) || m.set(x.fiscalDate, { d: x.fiscalDate, at: '9999' }).get(x.fiscalDate), v = x.numericValue == null ? null : x.numericValue / 1e9, at = (x.createdDate || '9999').slice(0, 10);
-      q[{ 21001: 'rev', 421900: 'nii', 23000: 'np', 23100: 'gp' }[Math.round(x.itemCode)]] = v; if (at < q.at) q.at = at; }
+      q[FS_OF[Math.round(x.itemCode)] || FSX[Math.round(x.itemCode)]] = v; if (at < q.at) q.at = at; }
     let last = '';
     return [...m.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(q => { const end = Date.parse(q.d), lag = (Date.parse(q.at) - end) / 864e5, pub = lag > 0 && lag <= 90 ? q.at : day(end + 45 * 864e5);
-      last = pub > last ? pub : last; return { d: q.d, pub: last, rev: q.rev ?? q.nii ?? null, np: q.np ?? null, gp: q.gp ?? null }; });
+      last = pub > last ? pub : last; return { ...q, pub: last, rev: q.rev ?? q.toi ?? q.nii ?? null, np: q.np ?? null, gp: q.gp ?? null }; });
+  }
+  function finRatios(q, year) {   // growth, margins, return on the average equity of the year, debt; null wherever a part is missing
+    const by = new Map(q.map(x => [x.d, x])), ttm = finVals(q, 'np', !year);
+    for (const x of q) { const p = by.get(ago(x.d, 1)) || {}, pc = (a, b) => a != null && b > 0 ? 100 * a / b : null, e = ttm.get(x.d), eq = x.eq > 0 && p.eq > 0 ? (x.eq + p.eq) / 2 : null;
+      x.prov = x.ppop != null && x.pbt != null ? x.ppop - x.pbt : x.prov ?? null; x.debt = x.sb == null && x.lb == null ? x.debt ?? null : (x.sb || 0) + (x.lb || 0);
+      const has = (...a) => a.every(v => v != null), avg = (a, b) => a > 0 && b > 0 ? (a + b) / 2 : null, d = x.dep_a;
+      x.ebitda = x.nii == null && x.gp != null && has(x.opex, d) ? x.gp - (x.sell || 0) - x.opex + d : null; x.fcf = has(x.ocf, x.capex) ? x.ocf + x.capex : null;
+      x.em = pc(x.ebitda, x.rev); x.cir = pc(x.opex, x.toi); x.ldr = pc(x.loan, x.dep); x.cr = pc(x.ca, x.cl); x.roa = pc(e, avg(x.ta, p.ta));
+      x.rg = grow(x.rev, p.rev); x.ng = grow(x.np, p.np); x.gm = pc(x.gp, x.rev); x.nm = pc(x.np, x.rev); x.roe = pc(e, eq); x.de = pc(x.debt, x.eq); }
+    return q;
+  }
+  // Our forecast years after the filed ones. A year already filed is never replaced; costs come positive, as filed.
+  function withFc(q, fc) {
+    const y = fc && fc.y || {}, last = q.length ? +q[q.length - 1].d.slice(0, 4) : 0, sfx = q.length ? q[q.length - 1].d.slice(4) : '-12-31', bank = q.some(x => x.nii != null);
+    const f = Object.keys(y).filter(k => +k > last).sort().map(k => ({ ...y[k], d: k + sfx, f: true, rev: y[k].rev ?? (bank ? y[k].toi : null) ?? null, opex: y[k].opex ?? y[k].adm }));
+    return f.length ? finRatios(q.map(x => ({ ...x })).concat(f), true) : q;
+  }
+  // One list of the street's calls from the two sources: the public feed (VNDirect and Bloomberg names, about a week late)
+  // and the desk's own reading of the reports (access code). A call in both counts once. Prices are cut by later bonus
+  // issues, as the chart is. → [{ d, b, c: 1 | 0 | -1 | null, tp, px }], oldest first
+  const HOUSE = { VDS: 'VDSC', VCS: 'VCI', BSI: 'BSC', BVS: 'BVSC', FTS: 'FPTS', MASC: 'MAS', VPB: 'VPBANKS', 'Yuanta': 'YUANTA', KAFI: 'Kafi' };
+  function recRows(pub, desk, ev, today) {
+    const adj = d => ev.reduce((k, x) => x.effectiveDate > d && x.effectiveDate <= today ? k / (1 + x.ratio / 100) : k, 1), day = d => Date.parse(d) / 864e5;
+    const a = (desk || []).map(x => ({ d: x[0], b: HOUSE[x[1]] || x[1], c: x[2], tp: x[4] / 1000, px: x[5] ? x[5] / 1000 : null }));
+    for (const x of pub || []) { if (!(x.targetPrice > 0)) continue; const d = x.reportDate, b = HOUSE[x.firm] || x.firm;
+      if (!a.some(y => y.b === b && Math.abs(day(y.d) - day(d)) <= 10 && Math.abs(y.tp / x.targetPrice - 1) < 0.02)) a.push({ d, b, c: { BUY: 1, HOLD: 0, SELL: -1 }[x.type] ?? null, tp: x.targetPrice, px: x.reportPrice > 0 ? x.reportPrice : null }); }
+    return a.filter(x => x.d <= today).map(x => { const k = adj(x.d); return { ...x, tp: x.tp * k, px: x.px && x.px * k }; }).sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0);
+  }
+  // each house's latest call of the past year, as it stood on day d
+  function recAt(rows, d) {
+    const from = ago(d, 1), m = new Map(); for (const x of rows) if (x.d <= d && x.d > from) m.set(x.b, x);
+    const L2 = [...m.values()].sort((p, q) => p.d < q.d ? 1 : -1), t = L2.map(x => x.tp).sort((p, q) => p - q), n = t.length;
+    return { list: L2, n, buy: L2.filter(x => x.c === 1).length, hold: L2.filter(x => x.c === 0).length, sell: L2.filter(x => x.c === -1).length, lo: n ? t[0] : null, hi: n ? t[n - 1] : null, mid: n ? (t[(n - 1) >> 1] + t[n >> 1]) / 2 : null };
   }
   function deskRows(hist, eng, ev, today) {
     const adj = d => ev.reduce((k, x) => x.effectiveDate > d && x.effectiveDate <= today ? k / (1 + x.ratio / 100) : k, 1), byDay = new Map(), own = {};
@@ -3703,10 +3805,10 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   }
   const deskFile = {};
   const deskGet = path => deskFile[path] = deskFile[path] || fetch(`${RELAY.replace(/^wss:/, 'https:').replace(/\/ssi$/, '/data/')}${path}?code=${encodeURIComponent(ssiCode())}`)
-    .then(r => { if (!r.ok) throw new Error(r.status === 403 ? T2('mã truy cập không đúng', 'wrong access code') : `HTTP ${r.status}`); return r.json(); }).catch(e => { delete deskFile[path]; throw e; });
+    .then(r => { if (!r.ok) throw new Error(r.status === 403 ? T2('mã truy cập không đúng', 'wrong access code') : `HTTP ${r.status}`); return r.json(); }).catch(e => { setTimeout(() => { delete deskFile[path]; }, 60000); throw e; });
   const todayVN = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   const EXT = {
-    bench: async code => { const bars = await loadDaily(code); return series1(bars.map(b => b.t), bars.map(b => b.c)); },
+    bench: async code => { if (/_/.test(code) && !GLOBAL.has(code)) await macReady(); const bars = await loadDaily(code); return series1(bars.map(b => b.t), bars.map(b => b.c)); },
     meta: async sym => { const j = await getJSON(`${FINFO}/stocks?q=code:${encodeURIComponent(sym)}&fields=code,floor,type`); return (j.data || [])[0] || {}; },
     // The stock's own P/E and P/B, and per day its ICB peers at the chosen level, the stock itself left out: the
     // cap-weighted multiple (Σ market cap ÷ Σ earnings or book, so one micro-cap whose earnings collapse cannot
@@ -3750,10 +3852,28 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     },
     // Quarterly statements, VND bn: one row a quarter with the day it became known. VNDirect's recorded date runs 17-40 days
     // after the quarter for 2018 on; older quarters were loaded in bulk later, so a lag outside 1-90 days becomes 45.
-    fin: async sym => {
-      if (INDICES.has(sym) || GLOBAL.has(sym)) return [];
-      const j = await getJSON(`${FINFO}/financial_statements?q=code:${encodeURIComponent(sym)}~reportType:QUARTER~itemCode:21001,421900,23000,23100&size=2000&fields=itemCode,fiscalDate,numericValue,createdDate`);
-      return finRows(j.data || []);
+    fin: async (sym, year) => {   // year: the audited year instead of the quarters
+      if (!isVnStock(sym)) return [];
+      const j = await getJSON(`${FINFO}/financial_statements?q=code:${encodeURIComponent(sym)}~reportType:${year ? 'ANNUAL' : 'QUARTER'}~itemCode:${Object.keys(FS_OF).concat(Object.keys(FSX)).join(',')}&size=9999&fields=itemCode,fiscalDate,numericValue,createdDate`);
+      return finRatios(finRows(j.data || []), year);
+    },
+    lines: async (sym, has) => { if (!has || !isVnStock(sym)) return {}; return (await deskGet('forecast/lines.json'))[sym] || {}; },
+    // today's key figures, from VNDirect
+    key: async sym => {
+      if (!isVnStock(sym)) return {};
+      const j = await getJSON(`${FINFO}/ratios/latest?filter=ratioCode:MARKETCAP,PRICE_TO_EARNINGS,PRICE_TO_BOOK,DIVIDEND_YIELD,BVPS_CR,EPS_TR,OUTSTANDING_SHARES,FREEFLOAT&where=code:${encodeURIComponent(sym)}&order=reportDate&fields=ratioCode,value,reportDate`, 1);
+      return Object.fromEntries((j.data || []).map(x => [x.ratioCode, x.value]));
+    },
+    // the street's targets and ratings; with the code, the reports the desk has read as well
+    rec: async (sym, has) => {
+      if (!isVnStock(sym)) return [];
+      const [pub, desk, ev] = await Promise.all([getJSON(`${FINFO}/recommendations?q=code:${encodeURIComponent(sym)}&size=2000&fields=firm,type,reportDate,targetPrice,reportPrice`, 2).catch(() => null), has ? deskGet('forecast/brokers.json').catch(() => null) : null,
+        getJSON(`${FINFO}/events?q=code:${encodeURIComponent(sym)}~locale:VN&size=500`).catch(() => ({ data: [] }))]);
+      if (!pub && !desk) throw new Error(T2('không tải được khuyến nghị', 'could not load the recommendations'));
+      // a report read under the wrong stock gives itself away: the price it quotes is not this stock's (past three years;
+      // before that, cash dividends have moved the adjusted chart too far from what was quoted)
+      const D = state.daily, from = ago(todayVN(), 3), S = series1(D.map(b => b.t), D.map(b => b.c)), off = x => { const c = x.px && x.d > from && asof(S, x.d); return c && !(x.px / c > 0.6 && x.px / c < 1.7); };
+      return recRows(pub && pub.data, desk && desk[sym], (ev.data || []).filter(x => /^(STOCKDIV|KINDDIV)$/.test(x.type) && x.ratio > 0 && x.effectiveDate), todayVN()).filter(x => !off(x));
     },
     // the stock's own P/E and P/B, and the earnings and book value per share they imply at that day's close
     mult: async sym => {
@@ -3996,7 +4116,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     let prevRange = null;
     if (keepRange) { try { prevRange = chart.timeScale().getVisibleRange(); } catch (e) { prevRange = null; } }
     rendering = true;
-    const st = state.style, upC = state.board ? P.candleUp : C.graphite, dnC = state.board ? P.candleDown : C.graphite;
+    const st = isMac(state.sym) && !LINEY.has(state.style) ? 'l' : state.style, upC = state.board ? P.candleUp : C.graphite, dnC = state.board ? P.candleDown : C.graphite;
     let ohlc = state.ha && !LINEY.has(st) ? HEIKIN(rows) : rows.map(r => ({ time: r.t, open: r.o, high: r.h, low: r.l, close: r.c }));
     if (st === 'h') ohlc = ohlc.map((b, i) => { const col = b.close >= (i ? ohlc[i - 1].close : b.open) ? upC : dnC;   // hollow when it closed above its open; colour by the previous close
       return { ...b, color: b.close > b.open ? CLEAR : col, borderColor: col, wickColor: col }; });
@@ -4029,7 +4149,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     else setView();
     rendering = false; renderedAt = performance.now();
     renderMarkers();
-    renderLegend(rows.length - 1); dwRender(rows.length - 1);
+    renderLegend(rows.length - 1); dwRender(rows.length - 1); fpDraw();
     renderHighlights();
     renderChips();
     patRun(); planRun(); stAuto();
@@ -4476,7 +4596,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     $('globalSel').innerHTML = '<option value="">Thế giới · hàng hóa · tỷ giá · crypto…</option>' + Object.keys(groups).filter(g => by[g]).map(g =>
       `<optgroup label="${groups[g]}">${by[g].sort().map(c => `<option value="${esc(c)}">${esc(GLOBAL.get(c).name)} (${esc(c)})</option>`).join('')}</optgroup>`).join('') + coinGroup();
     $('benchList').innerHTML += [...GLOBAL.keys()].map(c => `<option value="${esc(c)}">`).join('');
-    if (worldFirst) loadSymbol(qSym || GLOBAL.has(state.sym) ? state.sym : 'VNINDEX');
+    const mr = macReady(); if (worldFirst) (/_/.test(state.sym) ? mr : Promise.resolve()).then(() => loadSymbol(qSym || GLOBAL.has(state.sym) ? state.sym : 'VNINDEX'));
     if (!$('dock').hidden) { wlStreams(); wlRefresh(); }
   }).catch(() => { $('globalSel').innerHTML = '<option value="">Tiền mã hóa…</option>' + coinGroup(); if (worldFirst) loadSymbol(qSym || 'VNINDEX'); });
   $('globalSel').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v) loadSymbol(v); });
@@ -5616,6 +5736,30 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   // World indices, commodities and FX (Bloomberg data relayed by VNDirect, daily from Jan 2023; generic first futures
   // roll, so a contract change can show as a gap). Codes and names come from the catalogue at start-up.
   const GLOBAL = new Map();
+  // Macro series. Open to everyone: policy rates (BIS), US rates (Federal Reserve through DBnomics), Vietnam (World Bank).
+  // With the access code: the desk's Vietnam series and FRED, which the daily job keeps. Each figure is dated at the end
+  // of its period, so it became known later than where it is drawn.
+  const addMac = (code, vi, en, unit, src, id) => GLOBAL.set(code, { name: T2(vi, en), unit, grp: 'MACRO', mac: { src, id } });
+  for (const [c, k, vi, en] of [['US', 'US', 'Mỹ', 'US'], ['EU', 'XM', 'khu vực euro', 'euro area'], ['CN', 'CN', 'Trung Quốc', 'China'], ['JP', 'JP', 'Nhật', 'Japan'], ['KR', 'KR', 'Hàn Quốc', 'Korea'], ['GB', 'GB', 'Anh', 'UK'], ['TH', 'TH', 'Thái Lan', 'Thailand'], ['ID', 'ID', 'Indonesia', 'Indonesia'], ['IN', 'IN', 'Ấn Độ', 'India']])
+    addMac(`POL_${c}`, `Lãi suất điều hành, ${vi}`, `Policy rate, ${en}`, '%', 'BIS', k);
+  for (const [c, k, vi, en] of [['3M', 'RIFLGFCM03_N.B', 'Lợi suất Mỹ 3 tháng', 'US 3-month Treasury yield'], ['2Y', 'RIFLGFCY02_N.B', 'Lợi suất Mỹ 2 năm', 'US 2-year Treasury yield'], ['10Y', 'RIFLGFCY10_N.B', 'Lợi suất Mỹ 10 năm', 'US 10-year Treasury yield'], ['30Y', 'RIFLGFCY30_N.B', 'Lợi suất Mỹ 30 năm', 'US 30-year Treasury yield'], ['FF', 'RIFSPFF_N.D', 'Lãi suất Fed funds thực tế', 'Effective federal funds rate']])
+    addMac(`US_${c}`, vi, en, '%', 'Fed', k);
+  for (const [c, k, vi, en, u] of [['GDP', 'NY.GDP.MKTP.KD.ZG', 'Tăng trưởng GDP Việt Nam, năm', 'Vietnam GDP growth, yearly', '%'], ['CPI', 'FP.CPI.TOTL.ZG', 'Lạm phát Việt Nam, năm', 'Vietnam inflation, yearly', '%'], ['GDPPC', 'NY.GDP.PCAP.CD', 'GDP đầu người Việt Nam', 'Vietnam GDP per person', 'USD'],
+    ['CREDIT', 'FS.AST.PRVT.GD.ZS', 'Tín dụng tư nhân Việt Nam', 'Vietnam private credit', '% GDP'], ['FDI', 'BX.KLT.DINV.WD.GD.ZS', 'Vốn FDI vào Việt Nam', 'Vietnam FDI inflow', '% GDP'], ['EXPORT', 'NE.EXP.GNFS.ZS', 'Xuất khẩu Việt Nam', 'Vietnam exports', '% GDP'], ['INVEST', 'NE.GDI.TOTL.ZS', 'Đầu tư Việt Nam', 'Vietnam investment', '% GDP']])
+    addMac(`WB_${c}`, vi, en, u, 'World Bank', k);
+  let macAsk = null;
+  const macReady = () => macAsk = macAsk || (ssiCode() ? deskGet('macro/chart.json').then(L2 => { for (const [c, en, vi, u, file, id] of L2) addMac(c, vi, en, u, file === 'fred' ? 'FRED' : T2('Dữ liệu của nhóm', 'Desk data'), `${file}:${id}`); if ($('symDlg') && $('symDlg').open) symRender(); }).catch(() => { macAsk = null; }) : Promise.resolve());
+  async function loadMac({ src, id }) {
+    let a;   // [date, value]
+    const ask = async u => { const x = await fetch(u); if (!x.ok) throw { code: 'http', message: `HTTP ${x.status}` }; return x; };
+    if (src === 'BIS') a = (await (await ask(`https://stats.bis.org/api/v1/data/WS_CBPOL/D.${id}?startPeriod=2000-01-01&format=csv&detail=dataonly`)).text()).trim().split(/\r?\n/).slice(1).map(l => l.split(',').slice(-2));
+    else if (src === 'Fed') { const x = (await (await ask(`https://api.db.nomics.world/v22/series/FED/H15/${id}?observations=1`)).json()).series.docs[0]; a = x.period.map((d, i) => [d, x.value[i]]).filter(x2 => x2[0] >= '2000'); }
+    else if (src === 'World Bank') a = (await (await ask(`https://api.worldbank.org/v2/country/VNM/indicator/${id}?format=json&per_page=200`)).json())[1].map(x => [`${x.date}-12-31`, x.value]).reverse();
+    else { const [file, key] = id.split(':'), j = await deskGet(`macro/${file}.json`); a = (file === 'fred' ? j[key] : j.series.find(x => x.id === key)).data; }
+    a = a.filter(x => x[1] !== '' && x[1] != null && isFinite(x[1])).map(x => [x[0], +x[1]]);
+    return a.map(([t, c], i) => { const o = i ? a[i - 1][1] : c; return { t, o, h: Math.max(o, c), l: Math.min(o, c), c, v: 0 }; });
+  }
+  const isMac = x => !!(GLOBAL.get(x) || {}).mac;
   // Crypto from Binance's public market-data API (open to a browser page, no key): daily bars in USDT from Aug 2017,
   // 24/7 so a week has seven bars. Any pair typed as XXXUSDT loads; the list below fills the picker.
   const BINANCE = 'https://data-api.binance.vision/api/v3/klines', CRYPTO_RE = /^[A-Z0-9]{2,12}USDT$/;
@@ -5635,6 +5779,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   }
   async function loadGlobalDaily(code) {
     if (isCrypto(code)) return loadCrypto(code);
+    if (isMac(code)) return loadMac(GLOBAL.get(code).mac);
     const j = await getJSON(`${FINFO}/stock_prices?q=code:${encodeURIComponent(code)}&sort=date:asc&size=5000&fields=date,open,high,low,close,nmVolume`);
     return (j.data || []).filter(r => r.close > 0).map(r => { const o = r.open > 0 ? r.open : r.close;
       return { t: r.date, o, h: Math.max(r.high || 0, o, r.close), l: Math.min(r.low > 0 ? r.low : r.close, o, r.close), c: r.close, v: +r.nmVolume || 0 }; });
@@ -5706,7 +5851,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     }
   }
   function statusLine() {
-    const rows = state.rows, n = rows.length, src = state.source === 'csv' ? 'CSV' : isCrypto(state.sym) ? 'Binance' : 'VNDirect';
+    const rows = state.rows, n = rows.length, src = state.source === 'csv' ? 'CSV' : isCrypto(state.sym) ? 'Binance' : isMac(state.sym) ? GLOBAL.get(state.sym).mac.src : 'VNDirect';
     if (!n) return src;
     const more = isIntra() && state.source === 'vnd' && !state.done[resOf(state.tf)] ? ' · kéo sang trái để tải thêm' : '';
     return `${src} · ${n.toLocaleString('en-US')} ${EN ? `${TF_LABEL[state.tf].toLowerCase()} candles` : `nến ${TF_LABEL[state.tf].toLowerCase()}`} · ${fmtDate(rows[0].t)} → ${fmtDate(rows[n - 1].t)}${more}`;
@@ -6194,6 +6339,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   async function wlSnap(x) {   // the last two daily closes
     let bars;
     if (isCrypto(x)) bars = (await getJSON(`${BINANCE}?symbol=${encodeURIComponent(x)}&interval=1d&limit=2`, 1)).map(r => ({ c: +r[4] }));
+    else if (isMac(x)) bars = (await loadDaily(x)).slice(-2);
     else if (GLOBAL.has(x)) bars = ((await getJSON(`${FINFO}/stock_prices?q=code:${encodeURIComponent(x)}&sort=date:desc&size=2&fields=date,close`, 1)).data || []).reverse().map(r => ({ c: r.close }));
     else bars = await lastBars(x, 'D');
     const q = wl.q[x] = wl.q[x] || {};
@@ -6267,7 +6413,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       + `<div class="sipx"><span class="big">${fmtP(last.c)}</span> <span class="${ch == null ? '' : ch >= 0 ? 'up' : 'dn'}">${ch == null ? '' : `${sg(ch)}${fmtP(last.c - ref)} (${sg(ch)}${ch.toFixed(2)}%)`}</span></div>`
       + `<div class="sigrid">${cell('Ngày', fmtDate(last.t))}${cell('Mở cửa', fmtP(last.o))}${cell('Cao', fmtP(last.h))}${cell('Thấp', fmtP(last.l))}`
       + `${cell('Khối lượng', fmtVol(last.v))}${si.ref ? cell('Tham chiếu', fmtP(si.ref)) : ''}${si.ceil ? cell('Trần', fmtP(si.ceil)) : ''}${si.floor ? cell('Sàn', fmtP(si.floor)) : ''}`
-      + `${cell('Nguồn', esc(feed.live && feed.sym === x ? feed.name : state.source === 'csv' ? 'CSV' : isCrypto(x) ? 'Binance' : 'VNDirect'))}</div>`;
+      + `${cell('Nguồn', esc(feed.live && feed.sym === x ? feed.name : state.source === 'csv' ? 'CSV' : isCrypto(x) ? 'Binance' : isMac(x) ? GLOBAL.get(x).mac.src : 'VNDirect'))}</div>`;
     const B = si.book;
     if (!B || !(B.bids.length || B.asks.length)) {
       $('obBody').innerHTML = `<span class="k">${GLOBAL.has(x) && !isCrypto(x) ? 'Nguồn miễn phí không có sổ lệnh cho mã này.' : 'Chưa nhận sổ lệnh từ nguồn (ngoài phiên, hoặc nguồn chưa kết nối).'}</span>`;
@@ -6279,15 +6425,102 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     $('obBody').innerHTML = asks.map(v => row(v, 'ask')).join('')
       + `<div class="obmid">${spread != null ? `${fmtP(bids[0][0])} <span class="k">chênh lệch ${fmtP(spread)}</span>` : ''}</div>` + bids.map(v => row(v, 'bid')).join('');
   }
+  // ---------- financials and recommendations in the side panel (18 Dec 2026) ----------
+  // Both read the same series as the indicators, so a figure in the panel and its line on the chart are one number.
+  const fp = { year: false, all: false, sig: {} }, nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const sign = (v, n = 1) => v == null || !isFinite(v) ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(n)}%`, dm = d => `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(2, 4)}`;
+  const finOn = k => state.inds.find(i => i.type === 'fin' && paramsOf(i).k === k), indOn = t => state.inds.find(i => i.type === t);
+  const plot = (inst, type, p) => { if (inst) state.inds = state.inds.filter(i => i !== inst); else state.inds.push(mk(type, p)); state.editing = null; renderEditor(); changed(); };
+  const chipOf = c => c == null ? '' : `<span class="rchip ${c > 0 ? 'buy' : c < 0 ? 'sell' : 'hold'}">${c > 0 ? T2('Mua', 'Buy') : c < 0 ? T2('Bán', 'Sell') : T2('Giữ', 'Hold')}</span>`;
+  const put = (id, html) => { if (fp.sig[id] !== html) { fp.sig[id] = html; $(id).innerHTML = html; } };   // a tick redraws the chart each second: the panel only when it changed
+  const wait = (key, none) => `<span class="k">${(state.ext[key] || {}).status === 'ok' ? none : T2('Đang tải…', 'Loading…')}</span>`;
+  function fpDraw() {
+    if ($('dock').hidden) return; const x = state.sym, stock = isVnStock(x) && state.source === 'vnd', open = k => { const q = document.querySelector(`#dock > section[data-w="${k}"]`); return !q.hidden && !q.classList.contains('folded'); };
+    $('finSym').textContent = $('recSym').textContent = stock ? x : '';
+    if (!stock) { const t = `<span class="k">${T2('Chỉ có với cổ phiếu Việt Nam.', 'For Vietnamese stocks only.')}</span>`; put('finBody', t); put('recBody', t); return; }
+    if ($('fsDlg').open) fsDraw(true); if (open('fin')) put('finBody', finHtml()); if (open('rec')) put('recBody', recHtml());
+  }
+  function finHtml() {
+    const K = ext('key') || {}, key = fp.year ? 'fin:1' : 'fin', q = ext(key), cell = (k, v) => `<span class="k">${k}</span><b>${v}</b>`, has = v => v != null && isFinite(v) && v !== 0;
+    const top = `<div class="sigrid">${cell(T2('Vốn hóa', 'Mkt cap'), has(K.MARKETCAP) ? `${nf0.format(K.MARKETCAP / 1e9)} ${T2('tỷ', 'bn')}` : '–')}${cell('P/E', has(K.PRICE_TO_EARNINGS) ? K.PRICE_TO_EARNINGS.toFixed(1) : '–')}${cell('EPS', has(K.EPS_TR) ? nf0.format(K.EPS_TR) : '–')}${cell('P/B', has(K.PRICE_TO_BOOK) ? K.PRICE_TO_BOOK.toFixed(2) : '–')}${cell('BVPS', has(K.BVPS_CR) ? nf0.format(K.BVPS_CR) : '–')}${cell(T2('Cổ tức', 'Dividend'), has(K.DIVIDEND_YIELD) ? `${(100 * K.DIVIDEND_YIELD).toFixed(1)}%` : '–')}</div>`;
+    const tabs = `<div class="fpbar"><div class="seg" role="group"><button type="button" data-fy="0" aria-pressed="${!fp.year}">${T2('Quý', 'Quarter')}</button><button type="button" data-fy="1" aria-pressed="${fp.year}">${T2('Năm', 'Year')}</button></div><span class="k">${T2('tỷ đồng · bấm một dòng để vẽ', 'VND bn · click a line to plot it')}</span></div>`;
+    if (!q || !q.length) return top + tabs + wait(key, T2('VNDirect chưa có báo cáo của mã này.', 'VNDirect has no statements for this stock.'));
+    const a = fsRows(fp.year), P2 = fp.year ? a.slice(-(6 + a.filter(x => x.f).length)).reverse() : a.slice(-8).reverse();
+    return `${top}${tabs}<div class="fpwrap">${fsTable(P2, fp.year, inSum)}</div><div class="fpbar"><button type="button" data-full="1">${T2('Báo cáo đầy đủ', 'Full statements')}</button><button type="button" data-full="1">${T2('+ Thêm, bớt dòng', '+ Add or remove lines')}</button></div>`;
+  }
+  // Filed periods, oldest first; the years carry our forecasts when the code is there. EPS on today's share count, so that
+  // it compares with the adjusted price.
+  function fsRows(year) {
+    const q = ext(year ? 'fin:1' : 'fin') || [], a = year ? withFc(q, ext(`lines:${ssiCode() ? 1 : 0}`)) : q, n = (ext('key') || {}).OUTSTANDING_SHARES;
+    return a.filter(x => x.rev != null || x.np != null || x.ta != null).map(x => ({ ...x, eps: n > 0 && x.np != null ? x.np * 1e9 / n : null }));
+  }
+  const fsCell = (k, pct, v) => v == null || !isFinite(v) ? '–' : pct ? /^[rn]g$/.test(k) ? grw(v) : `${v.toFixed(1)}%` : nf0.format(v), grw = v => v >= 1000 ? `×${(1 + v / 100).toFixed(v < 9900 ? 1 : 0)}` : sign(v);
+  const perName = (x, year) => year ? x.d.slice(0, 4) + (x.f ? 'F' : '') : qName(x.d).replace('/20', '/');
+  function fsTable(P2, year, want, pick) {
+    const hide = FS_HIDE[fsKind(P2)], G = { is: T2('Kết quả kinh doanh', 'Income'), ra: T2('Chỉ số', 'Ratios'), bs: T2('Tài sản và nguồn vốn', 'Balance sheet'), cf: T2('Dòng tiền', 'Cash flow') }; let g = '', h = '';
+    for (const [k, name, grp, pct] of FS) { if (hide.includes(k) || want && !want(k) || !P2.some(x => x[k])) continue;
+      if (grp !== g) { g = grp; h += `<tr class="gr"><th>${G[grp]}</th><th colspan="${P2.length}"></th></tr>`; }
+      h += `<tr data-fk="${k}" class="${finOn(k) ? 'on' : ''}${/^(np|ta|ocf|toi|pbt|gp|eq)$/.test(k) ? ' sum' : ''}"><td>${pick ? `<button type="button" class="pin" data-pin="${k}" aria-pressed="${inSum(k)}" title="${inSum(k) ? T2('Bỏ khỏi bảng tóm tắt', 'Remove from the summary') : T2('Thêm vào bảng tóm tắt', 'Add to the summary')}" aria-label="${esc(name)}: ${T2('có trong bảng tóm tắt', 'in the summary')}">${inSum(k) ? '✓' : '+'}</button>` : ''}<button type="button" aria-pressed="${!!finOn(k)}">${year ? name.replace(/, 4 (quý|quarters)$/, '') : name}</button></td>${P2.map(x => `<td class="${x.f ? 'fc ' : ''}${/^[rn]g$/.test(k) && x[k] != null ? x[k] >= 0 ? 'up' : 'dn' : ''}">${fsCell(k, pct, x[k])}</td>`).join('')}</tr>`; }
+    return `<table class="pattab fptab"><thead><tr><th></th>${P2.map(x => `<th class="${x.f ? 'fc' : ''}">${perName(x, year)}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table>`;
+  }
+  // the window: every period since 2005 and every line, oldest to newest with the forecasts last
+  document.body.insertAdjacentHTML('beforeend', `<dialog id="fsDlg" class="scrdlg" data-notr><div class="scrhead"><h3>${T2('Báo cáo tài chính và dự báo', 'Financial statements and forecasts')} <span class="k" id="fsSym"></span></h3><span class="grow"></span><form method="dialog"><button aria-label="${T2('Đóng', 'Close')}">×</button></form></div>
+    <div class="scrbar"><select id="fsPer" aria-label="${T2('Kỳ', 'Period')}"><option value="1">${T2('Theo năm, có dự báo', 'Yearly, with forecasts')}</option><option value="">${T2('Theo quý', 'Quarterly')}</option></select><select id="fsGrp" aria-label="${T2('Báo cáo', 'Statement')}"><option value="">${T2('Tất cả', 'All statements')}</option><option value="is">${T2('Kết quả kinh doanh', 'Income statement')}</option><option value="bs">${T2('Cân đối kế toán', 'Balance sheet')}</option><option value="cf">${T2('Lưu chuyển tiền tệ', 'Cash flow')}</option><option value="ra">${T2('Chỉ số', 'Ratios')}</option></select><button type="button" id="fsReset">${T2('Tóm tắt mặc định', 'Default summary')}</button><button type="button" id="fsCsv">${T2('Tải CSV', 'Download CSV')}</button><span class="k" id="fsSrc"></span></div><div class="scrwrap fswrap" id="fsBody" tabindex="0"></div></dialog>`);
+  const fsWant = k => !$('fsGrp').value || FSR[k][2] === $('fsGrp').value;
+  function fsDraw(keep) {
+    const year = !!$('fsPer').value, a = fsRows(year), b = $('fsBody'), x = b.scrollLeft, y = b.scrollTop, L2 = ext(`lines:${ssiCode() ? 1 : 0}`) || {}; $('fsSym').textContent = state.sym;
+    $('fsSrc').textContent = T2('Tỷ đồng. ✓ = có trong bảng tóm tắt, bấm + để thêm. ', 'VND bn. ✓ = in the summary, click + to add a line. ') + (!year ? '' : !ssiCode() ? T2('Phần dự báo cần mã truy cập.', 'Forecasts need the access code.') : a.some(q => q.f) ? L2.s === 'c' ? T2('F = dự báo từ mô hình riêng của công ty.', 'F = forecast, the company\'s own model.') : T2('F = dự báo từ mô hình ngành.', 'F = forecast, the sector model.') : T2('Chưa có dự báo cho mã này.', 'No forecast for this stock.'));
+    b.innerHTML = a.length ? fsTable(a, year, fsWant, true) : wait(year ? 'fin:1' : 'fin', T2('Chưa có báo cáo.', 'No statements.')); b.scrollLeft = keep ? x : 1e6; b.scrollTop = keep ? y : 0;
+  }
+  for (const id of ['fsPer', 'fsGrp']) $(id).addEventListener('change', () => fsDraw());
+  const fsKeep = a => { fsMine = a; safeSet('pt-ta-fs', JSON.stringify(a)); fsDraw(true); fpDraw(); };
+  $('fsReset').addEventListener('click', () => fsKeep(null));
+  $('fsBody').addEventListener('click', e => { const p = e.target.closest('[data-pin]'); if (p) { const k = p.dataset.pin, a = fsMine || FS_STD; fsKeep(a.includes(k) ? a.filter(x => x !== k) : a.concat(k)); return; }
+    const q = e.target.closest('[data-fk]'); if (q && q.dataset.fk !== 'eps') { plot(finOn(q.dataset.fk), 'fin', { k: q.dataset.fk }); fsDraw(true); } });
+  $('fsCsv').addEventListener('click', () => { const year = !!$('fsPer').value, a = fsRows(year), hide = FS_HIDE[fsKind(a)], L2 = FS.filter(([k]) => fsWant(k) && !hide.includes(k) && a.some(x => x[k]));
+    const u = URL.createObjectURL(new Blob(['\ufeff' + [['', ...a.map(x => perName(x, year))], ...L2.map(([k, n, , pct]) => [n + (pct ? ' %' : ''), ...a.map(x => x[k] == null ? '' : +x[k].toFixed(2))])].map(x => x.map(y => /[",]/.test(y) ? `"${y}"` : y).join(',')).join('\n')], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = `${state.sym}_${year ? 'year' : 'quarter'}.csv`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1e4); });
+  function recHtml() {
+    const last = state.daily.length ? state.daily[state.daily.length - 1].c : null, up = t => t && last ? 100 * (t / last - 1) : null, ud = v => `<span class="${v == null ? '' : v >= 0 ? 'up' : 'dn'}">${sign(v, 0)}</span>`, code = !!ssiCode();
+    const on = (t, vi, en) => `<button type="button" data-pl="${t}" aria-pressed="${!!indOn(t)}">${T2(vi, en)}</button>`; let h = '';
+    // the desk's own call and forecasts
+    if (!code) h += `<p class="fpn k">${T2('Khuyến nghị và dự báo của nhóm cần mã truy cập.', 'Our own ratings and forecasts need the access code.')} <button type="button" data-code="1">${T2('Nhập mã', 'Enter code')}</button></p>`;
+    else { const d = ext(DESK()), c = d && d.calls && d.calls[d.calls.length - 1], f = d && d.fc, dir = c ? /BUY/.test(c.r) ? 1 : /SELL|REDUCE/.test(c.r) ? -1 : c.r ? 0 : null : null;
+      h += `<h4>${T2('Của nhóm', 'Our view')}</h4>`;
+      if (!d) h += wait(DESK(), ''); else if (!c && !f) h += `<span class="k">${T2('Chưa có khuyến nghị hay dự báo cho mã này.', 'No rating or forecast for this stock.')}</span>`;
+      if (c) h += `<div class="recrow own">${chipOf(dir)}<b>${c.tp ? fmtP(c.tp) : T2('không có mục tiêu', 'no target')}</b>${c.tp ? ud(up(c.tp)) : ''}<span class="k">${dm(c.d)}</span></div>`;
+      const F = fsRows(true).filter(x => x.f).slice(0, 3), own = (ext('lines:1') || {}).s === 'c';
+      if (F.length) h += `<table class="pattab"><thead><tr><th>${own ? T2('Dự báo, mô hình công ty', 'Forecast, company model') : T2('Dự báo, mô hình ngành', 'Forecast, sector model')}</th>${F.map(x => `<th>${perName(x, true)}</th>`).join('')}</tr></thead><tbody><tr><td>${T2('Lợi nhuận ròng (tỷ)', 'Net profit (bn)')}</td>${F.map(x => `<td>${nf0.format(x.np)}</td>`).join('')}</tr><tr><td>${T2('Tăng trưởng', 'Growth')}</td>${F.map(x => `<td class="${x.ng == null ? '' : x.ng >= 0 ? 'up' : 'dn'}">${x.ng == null ? '–' : grw(x.ng)}</td>`).join('')}</tr><tr><td>${T2('P/E theo giá hiện tại', 'P/E at today\'s price')}</td>${F.map(x => `<td>${x.eps > 0 && last ? (last * 1000 / x.eps).toFixed(1) : '–'}</td>`).join('')}</tr></tbody></table>`;
+      if (c || f) h += `<div class="fpbar">${c ? on('dtp', 'Vẽ mục tiêu', 'Plot target') : ''}${f ? on('dfc', 'Vẽ dự báo', 'Plot forecasts') : ''}</div>`; }
+    // the street
+    const r = ext(REC()); h += `<h4>${T2('Các công ty chứng khoán', 'Brokers')}</h4>`; if (!r || !r.length) return h + wait(REC(), T2('Chưa có khuyến nghị nào.', 'No recommendation found.'));
+    const A = recAt(r, todayVN()), was = new Map(), chg = r.filter(x => { const o = was.get(x.b); was.set(x.b, x); return !o || o.c !== x.c || Math.abs(o.tp / x.tp - 1) > 0.005; }), rows = fp.all ? chg.slice().reverse() : A.list.slice(0, 8);   // the history lists changes, not every repeat
+    h += A.n ? `<div class="recrow own"><b>${fmtP(A.mid)}</b>${ud(up(A.mid))}<span class="k">${T2('trung vị', 'median')} · ${fmtP(A.lo)}–${fmtP(A.hi)}</span></div><div class="recbar" role="img" aria-label="${A.buy} / ${A.hold} / ${A.sell}">${[['buy', A.buy], ['hold', A.hold], ['sell', A.sell]].map(([k, n]) => n ? `<i class="${k}" style="flex:${n}"></i>` : '').join('')}</div><div class="k">${T2(`${A.buy} mua · ${A.hold} giữ · ${A.sell} bán, 12 tháng qua`, `${A.buy} buy · ${A.hold} hold · ${A.sell} sell, past 12 months`)}</div>` : `<span class="k">${T2('Không có khuyến nghị nào trong 12 tháng qua.', 'None in the past 12 months.')}</span>`;
+    h += `<div class="fpbar">${on('btp', 'Vẽ trên biểu đồ', 'Plot on chart')}<button type="button" data-all="1" aria-pressed="${fp.all}">${T2(`Mọi thay đổi (${chg.length})`, `Every change (${chg.length})`)}</button></div>`;
+    return h + `<div class="recwrap">${rows.slice(0, 300).map(x => `<div class="recrow"><span class="k">${dm(x.d)}</span><span>${esc(x.b)}</span>${chipOf(x.c) || '<span></span>'}<b>${fmtP(x.tp)}</b>${ud(up(x.tp))}</div>`).join('')}</div>${code ? '' : `<p class="fpn k">${T2('Nguồn công khai, chậm khoảng một tuần.', 'Public feed, about a week late.')}</p>`}`;
+  }
+  $('finBody').addEventListener('click', e => { const t = e.target.closest('[data-fy]'), q = e.target.closest('[data-fk]');
+    if (e.target.closest('[data-full]')) { $('fsDlg').showModal(); fsDraw(); } else if (t) { fp.year = t.dataset.fy === '1'; fpDraw(); } else if (q && q.dataset.fk !== 'eps') plot(finOn(q.dataset.fk), 'fin', { k: q.dataset.fk }); });
+  $('recBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.code) $('ssiBtn').click(); else if (b.dataset.all) { fp.all = !fp.all; fpDraw(); } else if (b.dataset.pl) plot(indOn(b.dataset.pl), b.dataset.pl, {}); });
+  // New calls come in while the page is open: every 5 minutes both sources are asked again, and a new one is announced.
+  async function recFresh() {
+    if (document.hidden) return; const sym = state.sym, req = state.reqId;
+    for (const key of [REC(), DESK()]) { const e = state.ext[key]; if (!e || e.status !== 'ok') continue; const [kind, has] = key.split(':'); for (const p of ['forecast/brokers.json', 'forecast/history.json']) delete deskFile[p];
+      let d; try { d = await EXT[kind](sym, +has); } catch (x) { continue; } if (req !== state.reqId) return;
+      const id = x => `${x.d}|${x.b || ''}|${x.r || ''}|${x.tp}`, L2 = z => (kind === 'rec' ? z : z.calls) || [], old = new Set(L2(e.data).map(id)), add = L2(d).filter(x => !old.has(id(x))); if (!add.length) continue;
+      state.ext[key] = { status: 'ok', data: d }; render(true);
+      const x = add[add.length - 1]; toast(`${sym}: ${kind === 'rec' ? x.b : T2('nhóm', 'our view')} ${x.r || (x.c > 0 ? T2('mua', 'buy') : x.c < 0 ? T2('bán', 'sell') : x.c === 0 ? T2('giữ', 'hold') : '')} ${x.tp ? fmtP(x.tp) : ''} (${dm(x.d)})${add.length > 1 ? ` +${add.length - 1}` : ''}`); }
+  }
+  setInterval(recFresh, 3e5);
   function setDock(on) {
     $('dock').hidden = $('dockGrip').hidden = !on; $('dockBtn').setAttribute('aria-pressed', String(on)); document.querySelector('.chartrow').classList.toggle('dockon', on);
     safeSet('pt-ta-dock', on ? '1' : '0');
-    if (on) { newsFor = ''; wlRender(); wlRefresh(); wlStreams(); siReset(state.sym); patList(); objTree(); dwRender(state.rows.length - 1); if (state.rows.length) { planRun(); planList(); } } else { wlStreams(); if (si.bookStop) si.bookStop(); si.bookStop = null; }
+    if (on) { newsFor = ''; if (state.rows.length) fpDraw(); wlRender(); wlRefresh(); wlStreams(); siReset(state.sym); patList(); objTree(); dwRender(state.rows.length - 1); if (state.rows.length) { planRun(); planList(); } } else { wlStreams(); if (si.bookStop) si.bookStop(); si.bookStop = null; }
   }
   $('dockBtn').addEventListener('click', () => setDock($('dock').hidden));
   // widgets in the panel: order, folded, closed and height, kept per browser as pt-ta-dockl
   { const dock = $('dock'), secs = () => [...dock.querySelectorAll(':scope > section[data-w]')], W = Object.fromEntries(secs().map(x => [x.dataset.w, x]));
-    const NAME = { wl: 'Danh mục theo dõi', si: 'Thông tin mã', ob: 'Sổ lệnh', dw: 'Cửa sổ dữ liệu', obj: 'Hình vẽ', plan: 'Kế hoạch giao dịch', news: 'Tin tức', pat: 'Mô hình đang hình thành',
+    const NAME = { wl: 'Danh mục theo dõi', si: 'Thông tin mã', fin: 'Báo cáo tài chính', rec: 'Khuyến nghị', ob: 'Sổ lệnh', dw: 'Cửa sổ dữ liệu', obj: 'Hình vẽ', plan: 'Kế hoạch giao dịch', news: 'Tin tức', pat: 'Mô hình đang hình thành',
       patpr: 'Mô hình theo giai đoạn', pattl: 'Dòng thời gian mô hình', patrec: 'Thống kê mô hình của mã' };
     let L = {}; try { L = JSON.parse(safeGet('pt-ta-dockl') || '{}') || {}; } catch (e) {}
     L = { order: Array.isArray(L.order) ? L.order : [], fold: L.fold || {}, hide: L.hide || {}, h: L.h || {} };
@@ -6296,6 +6529,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       $('dockAdd').innerHTML = '<option value="">+ Thêm bảng…</option>' + off.map(k => `<option value="${k}">${esc(NAME[k])}</option>`).join(''); };
     const apply = x => { const k = x.dataset.w; x.hidden = !!L.hide[k]; x.classList.toggle('folded', !!L.fold[k]); x.style.height = L.h[k] && !L.fold[k] ? L.h[k] : '';
       x.querySelector('[data-wact="fold"]').textContent = L.fold[k] ? '+' : '–'; };
+    for (const k of ['fin', 'rec']) if (L.order.length && !L.order.includes(k)) L.order.splice(L.order.indexOf('si') + 1 + (k === 'rec'), 0, k);   // sections added on 18 Dec take their place beside the symbol in a saved order
     for (const k of L.order) if (W[k]) dock.appendChild(W[k]);
     for (const x of secs()) {
       x.querySelector('h3').insertAdjacentHTML('beforeend', '<span class="wgap"></span><button type="button" data-wact="fold" title="Thu gọn / mở rộng" aria-label="Thu gọn / mở rộng"></button><button type="button" data-wact="close" title="Đóng bảng này" aria-label="Đóng bảng này">×</button>');
@@ -6304,9 +6538,9 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     }
     addMenu();
     dock.addEventListener('click', e => { const b = e.target.closest('[data-wact]'); if (!b) return; const x = b.closest('section'), k = x.dataset.w;
-      if (b.dataset.wact === 'fold') L.fold[k] = !L.fold[k]; else L.hide[k] = true; apply(x); addMenu(); save(); });
+      if (b.dataset.wact === 'fold') L.fold[k] = !L.fold[k]; else L.hide[k] = true; apply(x); addMenu(); save(); fpDraw(); });
     dock.addEventListener('dblclick', e => { const h = e.target.closest('h3'); if (h && h.parentNode.parentNode === dock && !e.target.closest('button')) { const x = h.parentNode; delete L.h[x.dataset.w]; apply(x); save(); } });
-    $('dockAdd').addEventListener('change', e => { const k = e.target.value; if (!k) return; delete L.hide[k]; apply(W[k]); W[k].scrollIntoView({ block: 'nearest' }); addMenu(); save(); });
+    $('dockAdd').addEventListener('change', e => { const k = e.target.value; if (!k) return; delete L.hide[k]; apply(W[k]); W[k].scrollIntoView({ block: 'nearest' }); addMenu(); save(); fpDraw(); });
     $('dockClose').addEventListener('click', () => setDock(false));
     // drag a header: the section follows the pointer's place among the others (pointer events, so touch works too)
     dock.addEventListener('pointerdown', e => {
@@ -6806,7 +7040,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   const pct1 = v => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%`;
   function viewRender() {
     const t = view.tab, D = state.daily, rows = state.rows, out = $('viewBody'), note = $('viewNote'), opts = $('viewOpts');
-    $('viewSym').textContent = `${state.sym} · ${TF_LABEL[state.tf]}`; $('viewTabs').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === t)));
+    $('viewSym').textContent = `${state.sym} · ${TF_LABEL[state.tf]}`; $('viewTabs').value = t;
     opts.innerHTML = ''; note.textContent = '';
     const need = (k, m) => { out.innerHTML = `<span class="k">${tr(m)}</span>`; return k; };
     if (t === 'season') {   // monthly returns by calendar month, every year in the data
@@ -6913,7 +7147,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     }
   }
   $('viewBtn').addEventListener('click', () => { $('moreMenu').removeAttribute('open'); $('viewDlg').showModal(); viewRender(); });
-  $('viewTabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; view.tab = b.dataset.v; safeSet('pt-ta-view', view.tab); viewRender(); });
+  $('viewTabs').addEventListener('change', e => { view.tab = e.target.value; safeSet('pt-ta-view', view.tab); viewRender(); });
   // ---------- signals board ----------
   // Each symbol of the chosen list: its daily bars (kept for the session), the expected direction, the automatic plans
   // both ways, and the one to act on: a live signal (last 3 sessions) from a method with a good record on that stock,
@@ -7025,7 +7259,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     const v = prompt(tr('Mã truy cập nguồn SSI (để trống để tắt)'), ssiCode());
     if (v !== null) {
       if (!v.trim() && safeGet(SYNC_KEY)) { postAlerts([], []).catch(() => {}); safeSet(SYNC_KEY, ''); }   // no code: the Worker forgets this browser's alerts
-      safeSet('pt-ta-ssi', v.trim()); $('moreMenu').removeAttribute('open'); feedStart(); }
+      safeSet('pt-ta-ssi', v.trim()); $('moreMenu').removeAttribute('open'); feedStart(); for (const p in deskFile) delete deskFile[p]; for (const k in state.ext) if (/^(desk|rec):/.test(k)) delete state.ext[k]; macAsk = null; macReady(); render(true); }
   });
 
   // ---------- symbol search, interval box, range bar, right-click menu, data table (18 Dec 2026: TradingView's shell) ----------
@@ -7036,7 +7270,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   const inField = e => !!(e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'));
   const uni = { list: [], px: new Map(), at: 0, busy: null };   // every listed code with its name; px: last price, change, value traded
   const KINDS = [['', T2('Tất cả', 'All')], ['s', T2('Cổ phiếu', 'Stocks')], ['e', T2('Quỹ / ETF', 'Funds')], ['i', T2('Chỉ số', 'Indices')], ['f', T2('Phái sinh', 'Futures')],
-    ['w', T2('Thế giới', 'World')], ['m', T2('Hàng hóa', 'Commodities')], ['x', T2('Tỷ giá', 'Forex')], ['c', 'Crypto'], ['q', T2('Chứng quyền', 'Warrants')]];
+    ['w', T2('Thế giới', 'World')], ['m', T2('Hàng hóa', 'Commodities')], ['x', T2('Tỷ giá', 'Forex')], ['v', T2('Vĩ mô', 'Macro')], ['c', 'Crypto'], ['q', T2('Chứng quyền', 'Warrants')]];
   const KIND_NAME = Object.fromEntries(KINDS);
   function uniBuild(rows) {
     const K = { STOCK: 's', ETF: 'e', IFC: 'e', DERIVATIVE: 'f', COVERED_WARRANT: 'q' }, out = [];
@@ -7062,17 +7296,17 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       for (const r of j.data || []) { const o = m.get(r.code); if (!o || r.date > o.d) m.set(r.code, { d: r.date, p: r.close, ch: +r.pctChange || 0, v: +r.nmValue || 0 }); }
       uni.px = m; if ($('symDlg').open) symRender(); } catch (e) { uni.at = 0; /* the list still works */ }
   }
-  const worldKind = g => !g ? 'w' : g.crypto ? 'c' : g.grp === 'CURRENCY' ? 'x' : g.grp === 'INDEX' ? 'i' : g.grp ? 'm' : 'w';
+  const worldKind = g => !g ? 'w' : g.mac ? 'v' : g.crypto ? 'c' : g.grp === 'CURRENCY' ? 'x' : g.grp === 'INDEX' ? 'i' : g.grp ? 'm' : 'w';
   function symFind(raw, tab) {
-    const q = fold(raw.trim()), world = [...GLOBAL].map(([c, g]) => ({ c, n: g.name, f: g.crypto ? 'Binance' : T2('Thế giới', 'World'), k: worldKind(g), w: !g.crypto, s: fold(g.name) }));
-    const val = o => (uni.px.get(o.c) || {}).v || (o.k === 'i' && !o.w ? 1e15 : o.k === 'c' ? 1e9 : 0), KR = { s: 0, i: 0, e: 1, f: 1, w: 1, m: 1, x: 1, c: 1, q: 3 };
+    const q = fold(raw.trim()), world = [...GLOBAL].map(([c, g]) => ({ c, n: g.name, f: g.mac ? g.mac.src : g.crypto ? 'Binance' : T2('Thế giới', 'World'), k: worldKind(g), w: !g.crypto && !g.mac, s: fold(g.name) }));
+    const val = o => (uni.px.get(o.c) || {}).v || (o.k === 'i' && !o.w ? 1e15 : o.k === 'c' ? 1e9 : 0), KR = { s: 0, i: 0, e: 1, f: 1, w: 1, m: 1, x: 1, c: 1, v: 2, q: 3 };
     const out = [];
     for (const o of uni.list.concat(world)) {
       if (tab && !(tab === 'w' ? o.w : o.k === tab)) continue;
       const c = o.c.toLowerCase(), rank = !q ? 5 : c === q ? 0 : c.startsWith(q) ? 1 : new RegExp('(^|[^a-z0-9])' + q.replace(/[^a-z0-9 ]/g, '.')).test(o.s) ? 2 : c.includes(q) ? 3 : o.s.includes(q) ? 4 : 9;
       if (rank < 9) out.push({ o, r: rank * 10 + KR[o.k], v: val(o) });
     }
-    return out.sort((a, b) => a.r - b.r || b.v - a.v || (a.o.c < b.o.c ? -1 : 1)).slice(0, 80).map(x => x.o);
+    return out.sort((a, b) => a.r - b.r || b.v - a.v || (a.o.c < b.o.c ? -1 : 1)).slice(0, tab === 'v' ? 200 : 80).map(x => x.o);
   }
   const recent = () => { try { return JSON.parse(safeGet('pt-ta-recent') || '[]'); } catch (e) { return []; } };
   const srch = { mode: 'open', tab: '', sel: 0, rows: [] };
@@ -7109,7 +7343,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   }
   function symPick(i) {
     const o = srch.rows[i]; if (!o) return; $('symDlg').close();
-    if (srch.mode === 'cmp') { state.inds.push(mk('cmp', { sym: o.c })); changed(); return; }
+    if (srch.mode === 'cmp') { state.inds.push(mk(isMac(o.c) ? 'own' : 'cmp', { sym: o.c })); changed(); return; }   // a rate has no % scale to share with a price
     loadSymbol(o.c);
   }
   const noteRecent = c => safeSet('pt-ta-recent', JSON.stringify([c].concat(recent().filter(x => x !== c)).slice(0, 12)));
@@ -7324,11 +7558,11 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     return h;
   }
   // host: an element; get() → the list of conditions; done(): after a change. tfs: longer candles on offer.
-  function condUI(host, get, done, tfs) {
+  function condUI(host, get, done, tfs, ready) {
     let ed = -1; const tfl = () => typeof tfs === 'function' ? tfs() : tfs;
     const draw2 = () => { const L2 = get(); if (ed >= L2.length) ed = -1;
       host.innerHTML = L2.map((c, i) => `<span class="cchip${i === ed ? ' on' : ''}"><button type="button" data-ed="${i}" title="${T2('Sửa điều kiện', 'Edit condition')}">${esc(condText(c))}</button><button type="button" data-del="${i}" aria-label="${T2('Bỏ điều kiện', 'Remove condition')}">×</button></span>`).join('')
-        + `<button type="button" class="cadd" data-new="1">+ ${T2('Điều kiện', 'Condition')}</button>`;
+        + `<button type="button" class="cadd" data-new="1">+ ${T2('Điều kiện', 'Condition')}</button>${ready ? `<select class="ready" data-ready="1" aria-label="${T2('Thêm điều kiện có sẵn', 'Add a ready-made condition')}"><option value="">${T2('+ Có sẵn…', '+ Ready-made…')}</option>${SCANS.filter(x => !JSON.stringify(x[2]).includes('"rs"')).map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select>` : ''}`;
       if (ed >= 0) { const c = L2[ed], ev = c.a.k === 'ind' && indMeta(c.a.id, c.a.p), ops = COPS.filter(([k]) => /^ev/.test(k) ? ev && ev.ev : k === 'true' ? c.a.k === 'f' : !ev || ev.lines.length);
         host.insertAdjacentHTML('beforeend', `<div class="ced" data-c="${ed}">${sideEd(c.a, 'a')}<select data-f="op" aria-label="${T2('So sánh', 'Comparison')}">${ops.map(([k, t]) => `<option value="${k}"${k === c.op ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${/^ev|true/.test(c.op) ? '' : sideEd(c.b || { k: 'num', v: 0 }, 'b')}`
           + `<label class="cp">${T2('trong', 'within')}<input type="number" data-f="n" min="1" max="250" value="${c.n || 1}">${T2('nến', 'bars')}</label>${tfl().length ? `<select data-f="tf" aria-label="${T2('Khung nến', 'Candle')}"><option value="">${T2('khung gốc', 'base candle')}</option>${tfl().map(t => `<option value="${t}"${t === c.tf ? ' selected' : ''}>${esc(TF_LABEL[t])}</option>`).join('')}</select>` : ''}<span class="cerr"></span></div>`); } };
@@ -7336,14 +7570,15 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       if (b.dataset.ed) { ed = ed === +b.dataset.ed ? -1 : +b.dataset.ed; draw2(); }
       else if (b.dataset.del) { L2.splice(+b.dataset.del, 1); ed = -1; draw2(); done(); }
       else if (b.dataset.new) { L2.push({ a: { k: 'ind', id: 'rsi', p: { len: 14 } }, op: 'lt', b: { k: 'num', v: 30 }, n: 1, tf: '' }); ed = L2.length - 1; draw2(); done(); } });
-    host.addEventListener('change', e => { const q = e.target, box = q.closest('.ced'); if (!box) return; const c = get()[+box.dataset.c], x = q.dataset.s ? (c[q.dataset.s] = c[q.dataset.s] || { k: 'num', v: 0 }) : null, f = q.dataset.f;
+    host.addEventListener('change', e => { if (e.target.dataset.ready) { const x = SCANS.find(y => y[0] === e.target.value); if (x) { const L2 = get(), has = new Set(L2.map(c => JSON.stringify(c))); for (const c of clone(x[2])) if (!has.has(JSON.stringify(c))) L2.push(c); ed = -1; draw2(); done(); } return; }
+      const q = e.target, box = q.closest('.ced'); if (!box) return; const c = get()[+box.dataset.c], x = q.dataset.s ? (c[q.dataset.s] = c[q.dataset.s] || { k: 'num', v: 0 }) : null, f = q.dataset.f;
       if (q.dataset.p) { x.p = Object.assign({}, x.p, { [q.dataset.p]: +q.value }); }
       else if (f === 'k') { const v = q.value; c[q.dataset.s] = v.startsWith('ind:') ? { k: 'ind', id: v.slice(4), p: {}, l: 0 } : v === 'num' ? { k: 'num', v: 0 } : v === 'f' ? { k: 'f', f: 'close > sma(close, 50)' } : { k: v };
         if (q.dataset.s === 'a') { const M = v.startsWith('ind:') && indMeta(v.slice(4), {}); if (M && M.ev && (!M.lines.length || /^(candles|diverg|keyrev|barpat|gaps|cross)$/.test(v.slice(4)))) c.op = 'ev1'; else if (v === 'f') c.op = 'true'; else if (/^ev|true/.test(c.op)) c.op = 'gt'; } }
       else if (f === 'f') { try { parseFormula(q.value); x.f = q.value; } catch (err) { box.querySelector('.cerr').textContent = tr(err.message); return; } }
       else if (f === 'v') x.v = +q.value; else if (f === 'l') x.l = +q.value; else if (f === 'n') c.n = Math.max(1, +q.value || 1); else c[f] = q.value;
       draw2(); done(); });
-    draw2(); return { draw: draw2, close: () => { ed = -1; draw2(); } };
+    draw2(); return { draw: draw2, close: () => { ed = -1; draw2(); }, add: () => host.querySelector('[data-new]').click() };
   }
   const I = (id, p, l) => ({ k: 'ind', id, p: p || {}, l: l || 0 }), NU = v => ({ k: 'num', v }), FO = f => ({ k: 'f', f }), CO = (a, op, b, n, tf) => ({ a: typeof a === 'string' ? { k: a } : a, op, b: typeof b === 'number' ? NU(b) : typeof b === 'string' ? { k: b } : b, n: n || 1, tf: tf || '' });
   const clone = x => JSON.parse(JSON.stringify(x));
@@ -7374,16 +7609,16 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   document.body.insertAdjacentHTML('beforeend', `<aside id="scan" data-notr aria-label="${T2('Bộ lọc cổ phiếu', 'Stock screener')}" hidden>
     <div class="scgrip" id="scGrip" title="${T2('Kéo để đổi độ rộng', 'Drag to resize')}"></div>
     <div class="scrhead"><h3>${T2('Bộ lọc cổ phiếu', 'Stock screener')}</h3><span class="k" id="scInfo"></span><span class="grow"></span><button type="button" id="scClose" aria-label="${T2('Đóng', 'Close')}">×</button></div>
-    <div class="pills" id="scPills"></div>
+    <div class="scrbar scpick"><select id="scSel" aria-label="${T2('Bộ lọc', 'Scan')}"></select><button type="button" id="scNew">+ ${T2('Mới', 'New')}</button><button type="button" id="scSave">${T2('Lưu…', 'Save…')}</button><button type="button" id="scDel">${T2('Xóa', 'Delete')}</button></div>
     <div class="scrbar">
       <select id="scU" aria-label="${T2('Nhóm mã', 'Universe')}"><option value="">${T2('Toàn thị trường', 'Whole market')}</option><option>HOSE</option><option>HNX</option><option>UPCOM</option><option>VN30</option><option>VN100</option><option value="wl">${T2('Danh mục theo dõi', 'Watchlist')}</option></select>
       <select id="scSec" aria-label="${T2('Ngành', 'Sector')}"><option value="">${T2('Mọi ngành', 'All sectors')}</option></select>
-      <label title="${T2('Giá trị giao dịch trung bình 20 phiên, tỷ đồng', '20-day average value traded, VND bn')}">${T2('GTGD TB20 ≥', 'Avg value ≥')} <input id="scVal" type="number" min="0" step="1"> ${T2('tỷ', 'bn')}</label>
-      <label>P/E ≤ <input id="scPe" type="number" min="0" step="1"></label><label>P/B ≤ <input id="scPb" type="number" min="0" step="0.1"></label><label>${T2('Vốn hóa ≥', 'Mkt cap ≥')} <input id="scCap" type="number" min="0" step="1"> ${T2('nghìn tỷ', 'tn')}</label></div>
+      <details class="more scflt" id="scFlt"><summary></summary><div class="menu"><label title="${T2('Giá trị giao dịch trung bình 20 phiên, tỷ đồng', '20-day average value traded, VND bn')}">${T2('GTGD TB20 ≥', 'Avg value ≥')} <input id="scVal" type="number" min="0" step="1"> ${T2('tỷ', 'bn')}</label>
+      <label>P/E ≤ <input id="scPe" type="number" min="0" step="1"></label><label>P/B ≤ <input id="scPb" type="number" min="0" step="0.1"></label><label>${T2('Vốn hóa ≥', 'Mkt cap ≥')} <input id="scCap" type="number" min="0" step="1"> ${T2('nghìn tỷ', 'tn')}</label></div></details></div>
     <div class="scrbar condbar"><select id="scMode" aria-label="${T2('Cách kết hợp', 'Combine')}"></select><div id="scConds" class="conds"></div></div>
     <div class="scrbar"><button type="button" class="primary" id="scRun">${T2('Lọc', 'Run')}</button><span class="seg"><button type="button" data-v="t">${T2('Bảng', 'Table')}</button><button type="button" data-v="m">${T2('Bản đồ nhiệt', 'Heatmap')}</button></span>
       <button type="button" id="scHist" title="${T2('Lợi suất 5 và 20 phiên sau khi một mã vừa thỏa bộ lọc, trên toàn thị trường', 'Return 5 and 20 sessions after a stock newly met the filter, across the market')}">${T2('Kiểm tra quá khứ', 'Past results')}</button><button type="button" id="scToSt">${T2('Thử thành chiến lược', 'Test as a strategy')}</button>
-      <details class="more" id="scMore"><summary>${T2('Thêm', 'More')}</summary><div class="menu"><button type="button" id="scSave">${T2('Lưu bộ lọc…', 'Save filter…')}</button><button type="button" id="scDel">${T2('Xóa bộ lọc đã lưu', 'Delete saved filter')}</button><button type="button" id="scWl">${T2('Lưu kết quả thành danh mục…', 'Save results as a watchlist…')}</button><button type="button" id="scSig">${T2('Xem tín hiệu của các mã này', 'Signals board for these')}</button><button type="button" id="scCsv">${T2('Tải CSV', 'Download CSV')}</button></div></details>
+      <details class="more" id="scMore"><summary>${T2('Thêm', 'More')}</summary><div class="menu"><button type="button" id="scWl">${T2('Lưu kết quả thành danh mục…', 'Save results as a watchlist…')}</button><button type="button" id="scSig">${T2('Xem tín hiệu của các mã này', 'Signals board for these')}</button><button type="button" id="scCsv">${T2('Tải CSV', 'Download CSV')}</button></div></details>
       <label class="ed-chk" title="${T2('Trong phiên: lọc lại mỗi phút và báo mã mới lọt vào', 'During the session: re-run every minute and report new entries')}"><input type="checkbox" id="scAuto"> ${T2('Tự cập nhật, báo mã mới', 'Auto-refresh, alert new')}</label></div>
     <div id="scHistOut"></div><div class="scrwrap scres" id="scRes" tabindex="0"></div>
     <p class="k scnote">${T2('Giá điều chỉnh của VNDirect, nến ngày. Mũi tên lên, xuống để lướt qua từng mã trên biểu đồ.', 'VNDirect adjusted prices, daily candles. Use the up and down arrows to step through the stocks on the chart.')}</p></aside>`);
@@ -7476,17 +7711,22 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       const sure = Math.abs(mu) > 2 * se && se > 0; return `<tr><td>${h} ${T2('phiên', 'sessions')}</td><td>${E2.length}</td><td>${pcs(m1, 2)}</td><td>${Math.round(E2.filter(x => x[2] > 0).length / E2.length * 100)}%</td><td class="${sure ? ud(mu) : ''}">${pcs(mu, 2)} <span class="k">±${(200 * se).toFixed(2)}</span></td><td>${sure ? (mu > 0 ? T2('Tốt hơn mặt bằng chung', 'Better than the market') : T2('Kém hơn mặt bằng chung', 'Worse than the market')) : T2('Chưa khác may rủi', 'Not distinguishable from chance')}</td></tr>`; }).join('');
     $('scHistOut').innerHTML = `<table class="pattab"><tr><th>${T2('Sau', 'After')}</th><th>${T2('Số lần', 'Cases')}</th><th>${T2('Lợi suất TB', 'Avg return')}</th><th>${T2('% hơn mặt bằng', '% beating')}</th><th>${T2('Chênh lệch với mặt bằng mỗi ngày', 'Excess over the same day’s market')}</th><th></th></tr>${line}</table><p class="k scnote">${fmtDate(M.dates[0])}–${fmtDate(M.dates[D - 1])}. ${T2('Mua ở giá mở cửa phiên sau khi mã vừa thỏa; mặt bằng là trung bình mọi mã đủ thanh khoản cùng ngày. Chưa trừ phí 0,4%; mã đã hủy niêm yết không có trong dữ liệu; bộ lọc P/E, P/B, vốn hóa không áp dụng cho quá khứ.', 'Bought at the next open after a stock newly met the filter; the market is the average of all liquid stocks that day. Before the 0.4% cost; delisted names are missing; P/E, P/B and cap filters are not applied to the past.')}</p>`;
   }
-  const scCond = condUI($('scConds'), () => scan.spec.conds, () => { scan.name = ''; scForm(); scSoon(); }, ['W', 'M']);
+  const scCond = condUI($('scConds'), () => scan.spec.conds, () => { scan.name = ''; scForm(); scSoon(); }, ['W', 'M'], true);
   let scT = 0; const scSoon = () => { clearTimeout(scT); scT = setTimeout(() => scRun(), 350); };
   function scForm() { const s = scan.spec; modeOpts('scMode', s.conds.length, s.mode); for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap']]) $(id).value = s[k] ?? '';
-    const own = scansGet(); $('scPills').innerHTML = Object.keys(own).sort().map(n => `<button type="button" data-own="${esc(n)}" aria-pressed="${scan.name === 'own:' + n}">★ ${esc(n)}</button>`).join('') + SCANS.map(([id, t]) => `<button type="button" data-sc="${id}" aria-pressed="${scan.name === id}">${esc(t)}</button>`).join(''); $('scDel').disabled = !scan.name.startsWith('own:'); }
-  $('scPills').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.sc) { scan.spec.conds = clone(SCANS.find(x => x[0] === b.dataset.sc)[2]); scan.spec.mode = 'all'; scan.name = b.dataset.sc; } else { Object.assign(scan.spec, clone(scansGet()[b.dataset.own])); scan.name = 'own:' + b.dataset.own; } scCond.close(); scForm(); scRun(); });
-  for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap'], ['scMode', 'mode']]) $(id).addEventListener('change', e => { scan.spec[k] = e.target.value; scRun(); });
+    const own = scansGet(), G = [[T2('Vượt đỉnh', 'Breakout'), 'brk hi52 vol'], [T2('Theo xu hướng', 'Trend'), 'trend gc ma20 macd st wk'], [T2('Mua khi giảm', 'Buy the dip'), 'rsi rsiup pull div cdl'], [T2('Co hẹp biên độ', 'Tight range'), 'sqz'], [T2('Yếu đi', 'Weakening'), 'dead brkdn']], names = Object.keys(own).sort();
+    $('scSel').innerHTML = `${scan.name ? '' : `<option value="">${T2('Chưa lưu', 'Unsaved scan')}</option>`}${names.length ? `<optgroup label="${T2('Của bạn', 'Yours')}">${names.map(n => `<option value="own:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''}${G.map(([g, ids]) => `<optgroup label="${g}">${ids.split(' ').map(id => `<option value="${id}">${esc(SCANS.find(x => x[0] === id)[1])}</option>`).join('')}</optgroup>`).join('')}`;
+    $('scSel').value = scan.name; $('scDel').hidden = !scan.name.startsWith('own:');
+    $('scFlt').firstElementChild.textContent = T2('Điều kiện cơ bản: ', 'Basics: ') + ([+s.val ? T2(`GTGD ≥ ${s.val} tỷ`, `value ≥ ${s.val}bn`) : '', +s.pe ? `P/E ≤ ${s.pe}` : '', +s.pb ? `P/B ≤ ${s.pb}` : '', +s.cap ? T2(`vốn hóa ≥ ${s.cap} nghìn tỷ`, `cap ≥ ${s.cap}tn`) : ''].filter(Boolean).join(', ') || T2('không', 'none')); }
+  $('scSel').addEventListener('change', e => { const v = e.target.value; if (!v) return; if (v.startsWith('own:')) Object.assign(scan.spec, clone(scansGet()[v.slice(4)])); else { scan.spec.conds = clone(SCANS.find(x => x[0] === v)[2]); scan.spec.mode = 'all'; } scan.name = v; scCond.close(); scForm(); scRun(); });
+  // a scan of your own: starts from one condition, open for editing; Save keeps it under "Yours"
+  $('scNew').addEventListener('click', () => { scan.spec.conds = []; scan.spec.mode = 'all'; scan.name = ''; scCond.add(); });
+  for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap'], ['scMode', 'mode']]) $(id).addEventListener('change', e => { scan.spec[k] = e.target.value; if (scan.name && !scan.name.startsWith('own:') && k === 'mode') scan.name = ''; scForm(); scRun(); });
   $('scRun').addEventListener('click', () => scRun(Date.now() - scan.at > 60000)); $('scHist').addEventListener('click', () => scHist().catch(e => { $('scHistOut').textContent = e.message; }));
   $('scan').addEventListener('click', e => { const v = e.target.closest('[data-v]'), h = e.target.closest('th[data-s]'), r = e.target.closest('[data-c]'); if (e.target.closest('#scConds')) return;
     if (v) { scan.view = v.dataset.v; if (scan.hits.length) scRender(); } else if (h) { scan.desc = scan.sort === h.dataset.s ? !scan.desc : !['code', 'floor', 'sec'].includes(h.dataset.s); scan.sort = h.dataset.s; scRender(); } else if (r) loadSymbol(r.dataset.c); });
-  $('scSave').addEventListener('click', () => { $('scMore').open = false; const n = (prompt(T2('Tên bộ lọc', 'Filter name'), scan.name.startsWith('own:') ? scan.name.slice(4) : '') || '').trim(); if (!n) return; const o = scansGet(); o[n] = clone(scan.spec); safeSet('pt-ta-scans', JSON.stringify(o)); scan.name = 'own:' + n; scForm(); });
-  $('scDel').addEventListener('click', () => { $('scMore').open = false; const o = scansGet(); delete o[scan.name.slice(4)]; safeSet('pt-ta-scans', JSON.stringify(o)); scan.name = ''; scForm(); });
+  $('scSave').addEventListener('click', () => { const n = (prompt(T2('Tên bộ lọc', 'Filter name'), scan.name.startsWith('own:') ? scan.name.slice(4) : '') || '').trim(); if (!n) return; const o = scansGet(); o[n] = clone(scan.spec); safeSet('pt-ta-scans', JSON.stringify(o)); scan.name = 'own:' + n; scForm(); });
+  $('scDel').addEventListener('click', () => { if (!confirm(T2(`Xóa bộ lọc “${scan.name.slice(4)}”?`, `Delete the scan “${scan.name.slice(4)}”?`))) return; const o = scansGet(); delete o[scan.name.slice(4)]; safeSet('pt-ta-scans', JSON.stringify(o)); scan.name = ''; scForm(); });
   $('scWl').addEventListener('click', () => { $('scMore').open = false; if (!scan.shown.length) return; const n = (prompt(T2('Tên danh mục', 'Watchlist name'), T2('Kết quả lọc', 'Filter results')) || '').trim(); if (n) wlNew(n, scan.shown.slice(0, 100).map(r => r.code)); });
   $('scSig').addEventListener('click', () => { $('scMore').open = false; if (!scan.shown.length) return; $('sigU').value = 'scan'; $('sigDlg').showModal(); sigS.rows = []; sigScan(); });
   $('scCsv').addEventListener('click', () => { $('scMore').open = false; const C2 = scCols(), raw = (r, k) => ['pe', 'pb', 'cap'].includes(k) ? (scan.ratios[r.code] || {})[k] : r[k]; saveText(`scan_${scan.date}.csv`, [C2.map(c => csvCell(c[1])).join(',')].concat(scan.shown.map(r => C2.map(c => csvCell(raw(r, c[0]))).join(','))).join('\n')); });
@@ -7516,6 +7756,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   // VN cash stocks: long only, shares bought can be sold from the afternoon of T+2, and no fill on a day locked at its limit.
   const ST_DEF = { name: '', side: 'long', en: { mode: 'all', conds: [] }, ex: { mode: 'any', conds: [] }, sl: 0, slu: '%', tp: 0, tpu: '%', tr: 0, tru: 'atr', ts: 0, size: 100, sz: '%', fill: 'next', slip: 0.05 };
   const SMAx = n => I('sma', { len: n }), STR = (name, en, ex, o) => Object.assign(clone(ST_DEF), { name, en: { mode: 'all', conds: en }, ex: { mode: 'any', conds: ex } }, o);
+  const UP = CO('close', 'gt', SMAx(200)), GRP = [];   // GRP[i]: the family strategy i opens with
   const STRATS = [
     STR(T2('MA20 cắt MA50', 'MA cross 20/50'), [CO(SMAx(20), 'xup', SMAx(50))], [CO(SMAx(20), 'xdn', SMAx(50))]),
     STR(T2('MA50 cắt MA200', 'Golden cross 50/200'), [CO(SMAx(50), 'xup', SMAx(200))], [CO(SMAx(50), 'xdn', SMAx(200))]),
@@ -7527,7 +7768,22 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     STR('SuperTrend', [CO('close', 'xup', I('supertrend', { len: 10, mult: 3 }))], [CO('close', 'xdn', I('supertrend', { len: 10, mult: 3 }))]),
     STR(T2('Dải Bollinger: hồi về giữa', 'Bollinger bands: back to the mean'), [CO('close', 'xup', FO('sma(close,20) - 2*stdev(close,20)'))], [CO('close', 'gt', SMAx(20))], { sl: 8, ts: 30 }),
     STR(T2('Xu hướng mạnh (Minervini) + vượt đỉnh', 'Strong trend (Minervini) + breakout'), [CO(FO('close > sma(close,50) and sma(close,50) > sma(close,150) and sma(close,150) > sma(close,200)'), 'true'), CO('dhi', 'gt', -15), CO('close', 'gt', FO('ref(highest(high, 20), 1)'))], [CO('close', 'lt', SMAx(50))], { sl: 8 }),
+    // 18 Dec 2026: more ready-made rules, by family
+    STR(T2('Trên trung bình 40 tuần', 'Above the 40-week average'), [CO('close', 'gt', SMAx(40), 1, 'W')], [CO('close', 'lt', SMAx(40), 1, 'W')]),
+    STR(T2('EMA12 cắt EMA26 trên MA200', 'EMA 12/26 cross above MA200'), [CO(FO('ema(close,12)'), 'xup', FO('ema(close,26)')), UP], [CO(FO('ema(close,12)'), 'xdn', FO('ema(close,26)'))]),
+    STR(T2('Xu hướng có lực (ADX)', 'Trend with strength (ADX)'), [CO(I('adx', { len: 14 }), 'gt', 25), CO('close', 'gt', SMAx(50)), CO(SMAx(20), 'gt', SMAx(50))], [CO('close', 'lt', SMAx(50))], { tr: 3 }),
+    STR(T2('Parabolic SAR thuận xu hướng', 'Parabolic SAR with the trend'), [CO('close', 'xup', I('psar')), UP], [CO('close', 'xdn', I('psar'))]),
+    STR(T2('Rùa dài: vượt đỉnh 55, thoát đáy 20', 'Long turtle: 55-bar high, exit 20-bar low'), [CO('close', 'gt', FO('ref(highest(high, 55), 1)'))], [CO('close', 'lt', FO('ref(lowest(low, 20), 1)'))], { sl: 2, slu: 'atr' }),
+    STR(T2('Vượt đỉnh 52 tuần', '52-week high breakout'), [CO('close', 'gt', FO('ref(highest(high, 250), 1)')), CO('vr', 'gt', 1.2)], [], { sl: 8, tr: 4 }),
+    STR(T2('Co hẹp rồi bung (Bollinger)', 'Squeeze then breakout (Bollinger)'), [CO(FO('stdev(close,20)/sma(close,20) <= lowest(stdev(close,20)/sma(close,20),120)'), 'true', null, 10), CO('close', 'gt', FO('sma(close,20) + 2*stdev(close,20)'))], [CO('close', 'lt', SMAx(20))], { sl: 7 }),
+    STR(T2('Khối lượng đột biến trong xu hướng tăng', 'Volume surge in an uptrend'), [CO('vr', 'gt', 2), CO('chg', 'gt', 2), UP], [CO('close', 'lt', SMAx(20))], { sl: 7 }),
+    STR(T2('Giảm 3 phiên liền trong xu hướng tăng', 'Three down days in an uptrend'), [UP, CO(FO('close < ref(close,1) and ref(close,1) < ref(close,2) and ref(close,2) < ref(close,3)'), 'true')], [CO('close', 'gt', SMAx(5))], { ts: 10 }),
+    STR(T2('Tuần tăng, ngày điều chỉnh', 'Weekly uptrend, daily dip'), [CO('close', 'gt', SMAx(20), 1, 'W'), CO(I('rsi', { len: 14 }), 'lt', 40)], [CO(I('rsi', { len: 14 }), 'gt', 60)], { sl: 8, ts: 40 }),
+    STR(T2('Dòng tiền quá bán (MFI)', 'Money flow oversold (MFI)'), [CO(I('mfi', { len: 14 }), 'xup', 20)], [CO(I('mfi', { len: 14 }), 'gt', 70)], { sl: 8, ts: 40 }),
+    STR(T2('Đà tăng 12 tháng, bỏ tháng gần nhất', '12-month momentum, last month left out'), [CO(FO('ref(close,20)/ref(close,250)-1'), 'gt', 0.2), CO('close', 'gt', SMAx(50))], [CO(FO('ref(close,20)/ref(close,250)-1'), 'lt', 0)], {}),
   ];
+  STRATS.forEach((x, i) => { GRP[i] = [0, 0, 1, 1, 2, 2, 0, 0, 2, 1, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3][i]; });
+  const GRPS = [T2('Theo xu hướng', 'Trend'), T2('Vượt đỉnh', 'Breakout'), T2('Mua khi giảm', 'Buy the dip'), T2('Đà tăng', 'Momentum')];
   const stOwn = () => { try { return JSON.parse(safeGet('pt-ta-strats') || '{}') || {}; } catch (e) { return {}; } }, stKeep = o => safeSet('pt-ta-strats', JSON.stringify(o));
   const st = { cur: null, tab: 'ov', res: null, tick: new Set(), R: null, last: '', busy: false };
   const stFix = s => { const o = Object.assign(clone(ST_DEF), clone(s)); for (const k of ['en', 'ex']) { o[k] = Object.assign({ mode: 'all', conds: [] }, o[k]); if (!isArr(o[k].conds)) o[k].conds = []; } if (o.parts) o.parts = o.parts.map(stFix); return o; };
@@ -7595,8 +7851,8 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   // ----- the panel under the chart -----
   document.querySelector('.chartrow').insertAdjacentHTML('afterend', `<section id="stp" data-notr aria-label="${T2('Kiểm thử chiến lược', 'Strategy tester')}" hidden>
     <div class="stgrip" id="stGrip" title="${T2('Kéo để đổi chiều cao', 'Drag to resize')}"></div>
-    <div class="sthead"><h3>${T2('Kiểm thử chiến lược', 'Strategy tester')}</h3><select id="stSel" aria-label="${T2('Chiến lược', 'Strategy')}"></select><button type="button" id="stSave">${T2('Lưu…', 'Save…')}</button>
-      <details class="more" id="stMore"><summary>${T2('Thêm', 'More')}</summary><div class="menu"><button type="button" id="stNew">${T2('Chiến lược mới', 'New strategy')}</button><button type="button" id="stDel">${T2('Xóa chiến lược đã lưu', 'Delete saved strategy')}</button><button type="button" id="stCopy">${T2('Sao chép để chia sẻ', 'Copy to share')}</button><button type="button" id="stPaste">${T2('Dán chiến lược…', 'Paste a strategy…')}</button></div></details>
+    <div class="sthead"><h3>${T2('Kiểm thử chiến lược', 'Strategy tester')}</h3><select id="stSel" aria-label="${T2('Chiến lược', 'Strategy')}"></select><button type="button" id="stNew">+ ${T2('Mới', 'New')}</button><button type="button" id="stSave">${T2('Lưu…', 'Save…')}</button>
+      <details class="more" id="stMore"><summary>${T2('Thêm', 'More')}</summary><div class="menu"><button type="button" id="stDel">${T2('Xóa chiến lược đã lưu', 'Delete saved strategy')}</button><button type="button" id="stCopy">${T2('Sao chép để chia sẻ', 'Copy to share')}</button><button type="button" id="stPaste">${T2('Dán chiến lược…', 'Paste a strategy…')}</button></div></details>
       <div class="seg" id="stTabs">${[['ov', T2('Tổng quan', 'Overview')], ['perf', T2('Hiệu quả', 'Performance')], ['tr', T2('Danh sách lệnh', 'Trades')], ['cmp', T2('So sánh và kết hợp', 'Compare and combine')], ['opt', T2('Tối ưu tham số', 'Optimise')], ['mk', T2('Nhiều cổ phiếu', 'Many stocks')]].map(([k, t]) => `<button type="button" data-st="${k}">${t}</button>`).join('')}</div>
       <span class="grow"></span><label class="ed-chk" title="${T2('Báo khi nến mới nhất của mã đang xem có tín hiệu mua hoặc bán', 'Alert when the newest candle of this symbol gives a buy or sell signal')}"><input type="checkbox" id="stBell"> ${T2('Báo tín hiệu', 'Alert signals')}</label><button type="button" id="stClose" aria-label="${T2('Đóng', 'Close')}">×</button></div>
     <div class="stbody"><div class="stform" id="stForm">
@@ -7612,10 +7868,10 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
         <label for="stCost">${T2('Phí, thuế khứ hồi %', 'Round-trip cost %')}</label><input id="stCost" type="number" min="0" max="5" step="0.05"><label for="st_slip">${T2('Trượt giá mỗi chiều %', 'Slippage per side %')}</label><input id="st_slip" type="number" min="0" max="5" step="0.05">
         <label for="stFrom">${T2('Từ ngày', 'From')}</label><input id="stFrom" type="date"><label for="stTo">${T2('Đến ngày', 'To')}</label><input id="stTo" type="date"></div></div>
       <div class="stout"><p class="cerr" id="stWarn"></p><div id="stOut"></div></div></div></section>`);
-  const stEnUI = condUI($('stEn'), () => st.cur ? st.cur.en.conds : [], () => stDirty(), () => stTfs()), stExUI = condUI($('stEx'), () => st.cur ? st.cur.ex.conds : [], () => stDirty(), () => stTfs());
+  const stEnUI = condUI($('stEn'), () => st.cur ? st.cur.en.conds : [], () => stDirty(), () => stTfs(), true), stExUI = condUI($('stEx'), () => st.cur ? st.cur.ex.conds : [], () => stDirty(), () => stTfs(), true);
   const stTfs = () => ['D', 'W', 'M'].filter(t => tfRank(t) > tfRank(state.tf));
   function stForm() {
-    const s = st.cur, own = stOwn(), P = !!s.parts; $('stSel').innerHTML = `${s.name ? '' : `<option value="">${T2('Chưa lưu', 'Unsaved')}</option>`}${Object.keys(own).length ? `<optgroup label="${T2('Đã lưu', 'Saved')}">${Object.keys(own).sort().map(n => `<option value="o:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''}<optgroup label="${T2('Có sẵn', 'Ready-made')}">${STRATS.map((x, i) => `<option value="p:${i}">${esc(x.name)}</option>`).join('')}</optgroup>`;
+    const s = st.cur, own = stOwn(), P = !!s.parts; $('stSel').innerHTML = `${s.name ? '' : `<option value="">${T2('Chưa lưu', 'Unsaved')}</option>`}${Object.keys(own).length ? `<optgroup label="${T2('Đã lưu', 'Saved')}">${Object.keys(own).sort().map(n => `<option value="o:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''}${GRPS.map((g, k) => `<optgroup label="${g}">${STRATS.map((x, i) => GRP[i] === k ? `<option value="p:${i}">${esc(x.name)}</option>` : '').join('')}</optgroup>`).join('')}`;
     const pi = STRATS.findIndex(x => x.name === s.name); $('stSel').value = !s.name ? '' : own[s.name] ? 'o:' + s.name : pi >= 0 ? 'p:' + pi : ''; $('stDel').disabled = !own[s.name];
     $('stRules').hidden = P; $('stParts').hidden = !P;
     if (P) $('stParts').innerHTML = `<div class="stlab">${s.how === 'vote' ? T2(`Vào lệnh khi ít nhất ${s.need} trong ${s.parts.length} chiến lược đang giữ; thoát khi ít hơn`, `In the market while at least ${s.need} of ${s.parts.length} strategies hold; out when fewer`) : T2(`Chia đều vốn cho ${s.parts.length} chiến lược, mỗi phần chạy riêng`, `Capital split equally between ${s.parts.length} strategies, each run on its own`)}</div><ul>${s.parts.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>`;
