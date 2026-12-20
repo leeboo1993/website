@@ -1,7 +1,7 @@
 # TA Chart
 
 A technical-analysis chart for Vietnamese stocks and indices, world indices, commodities, FX and crypto.
-One HTML file, no build step, no server: the page fetches data straight from the browser.
+The chart is private: this address forwards to the sign-in page, and opens the chart for approved accounts.
 
 ## Links
 
@@ -25,12 +25,3 @@ The address bar follows the chart, so copying it shares exactly what is on scree
 - Live streams: SSI FastConnect through a private relay (access code), VNDirect, Binance, OKX, Yahoo.
 
 Charting library: [Lightweight Charts](https://github.com/tradingview/lightweight-charts) by TradingView (Apache 2.0), inlined.
-
-## Update
-
-The working copy lives in the desk folder (`others/website/ta_chart/TA.html`). To publish a new version:
-
-```bash
-cp ~/Desktop/broker_data/others/website/ta_chart/TA.html ~/Desktop/ta-chart/index.html
-cd ~/Desktop/ta-chart && git commit -am "Update chart" && git push
-```
