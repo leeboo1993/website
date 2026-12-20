@@ -6700,9 +6700,9 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     for (let i = 1; i < n; i++) { const tr = Math.max(R.h[i] - R.l[i], Math.abs(R.h[i] - R.c[i - 1]), Math.abs(R.l[i] - R.c[i - 1])); rma = rma == null ? tr : (rma * 13 + tr) / 14; a[i] = rma; }
     a[0] = a[1]; return a;
   }
-  function patSwings(R, k) {   // alternating swing highs and lows; equal swings in a row keep the more extreme
+  function patSwings(R, k, raw) {   // alternating swing highs and lows; equal swings in a row keep the more extreme. raw: every swing, before that merge
     const n = R.c.length, out = [];
-    const push = s => { const b = out[out.length - 1]; if (b && b.t === s.t) { if (s.t === 'H' ? s.p > b.p : s.p < b.p) out[out.length - 1] = s; } else out.push(s); };
+    const push = raw ? s => out.push(s) : s => { const b = out[out.length - 1]; if (b && b.t === s.t) { if (s.t === 'H' ? s.p > b.p : s.p < b.p) out[out.length - 1] = s; } else out.push(s); };
     for (let i = k; i < n - k; i++) {
       let hi = true, lo = true;
       for (let j = i - k; j <= i + k && (hi || lo); j++) { if (j !== i) { if (R.h[j] > R.h[i] || (j < i && R.h[j] === R.h[i])) hi = false; if (R.l[j] < R.l[i] || (j < i && R.l[j] === R.l[i])) lo = false; } }
@@ -6767,7 +6767,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       let dir = 0, stop;
       if (f.lines) { if (R.c[j] > f.up(j)) { dir = 1; stop = f.lo(j); } else if (R.c[j] < f.lo(j)) { dir = -1; stop = f.up(j); } }
       else {
-        if ((f.dir < 0 && R.h[j] > f.stop) || (f.dir > 0 && R.l[j] < f.stop)) return { st: 'void' };   // broke the extreme first: the form failed
+        if ((f.dir < 0 && R.h[j] > f.stop) || (f.dir > 0 && R.l[j] < f.stop)) return { st: 'void', at: j };   // broke the extreme first: the form failed
         if (f.dir < 0 ? R.c[j] < f.neck(j) : R.c[j] > f.neck(j)) { dir = f.dir; stop = f.stop; }
       }
       if (!dir) continue;
@@ -6811,6 +6811,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       pat.pick = ev ? { id: p.id, i: Math.min(p.i, ev.length - 1) } : null; if (!same) { pat.extra = null; pat.focus = null; }
       pat.stats = stats; pat.statKey = key; pat.cand = cand.slice(); pat.tl = patTimeline(cand); pat.prKey = ''; }
     pat.R = R; pat.A = A;
+    if (pat.want && pat.want.sym === state.sym) { const w = pat.want, L = (pat.cand || []).filter(c => c.f.id === w.id && c.k === w.k), c = L.find(x => dayOf(rows[x.a].t) === w.t0) || L.filter(x => rows[x.a].t <= w.t1 && rows[x.b].t >= w.t0).pop(); pat.want = null; if (c) { pat.extra = c; pat.pick = null; } }   // the filter's shorter history may start the form a bar apart
     pat.live = live; patShow(); patList(); patPeriodRun();
   }
   // Timeline: the forms that best describe each stretch of history. Longest x most similar first; a form joins when it
@@ -7253,13 +7254,14 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     } catch (e) { $('sigTab').innerHTML = `<tr><td>${tr('Không tải được danh sách mã.')}</td></tr>`; }
     finally { sigS.busy = false; $('sigRun').disabled = false; }
   }
+  const planZone = (sym, x, live) => { const tk = tickOf(sym, x.e), sn = v => tk ? Math.round(v / tk) * tk : v, z = 0.25 * x.atr; return live ? fmtP(x.e) : x.brk ? `${x.dir > 0 ? '>' : '<'} ${fmtP(x.e)}` : `${fmtP(sn(x.e - z))}–${fmtP(sn(x.e + z))}`; };
   function sigRender() {
     const side = +$('sigSide').value || 0, liveOnly = $('sigLive').checked, pc = (v, e) => `${v >= e ? '+' : ''}${((v / e - 1) * 100).toFixed(1)}%`;
     const L = sigS.rows.filter(r => r.x && (!side || r.x.dir === side) && (!liveOnly || r.live)).sort((a, b) => b.rank - a.rank);
     $('sigInfo').textContent = `${L.length} ${EN ? 'symbols' : 'mã'} · ${L.filter(r => r.live).length} ${tr('có tín hiệu')}${sigS.date ? ' · ' + fmtDate(sigS.date) : ''}`;
     $('sigTab').innerHTML = `<tr><th>${tr('Mã')}</th><th>${tr('Giá')}</th><th>${tr('Kỳ vọng')}</th><th>${tr('Tín hiệu')}</th><th>${tr('Cách tính')}</th><th>${tr('Vùng vào')}</th><th>${tr('Cắt lỗ')}</th><th>${tr('Mục tiêu')}</th><th>${tr('Lời/lỗ')}</th><th title="${tr('Lãi trung bình mỗi lần, đã trừ phí: 70% lịch sử đầu / 30% sau (số lần)')}">${tr('Lịch sử 70% / 30%')}</th><th>${tr('Đánh giá')}</th><th></th></tr>`
-      + L.map(r => { const x = r.x, b = r.b, one = x.mode !== 'trade', tk = tickOf(r.sym, x.e), sn = v => tk ? Math.round(v / tk) * tk : v, z = 0.25 * x.atr, rr = planRR(x, r.px), rec = x.rec;
-        const sideTxt = planSide(x), zone = r.live ? fmtP(x.e) : x.brk ? `${x.dir > 0 ? '>' : '<'} ${fmtP(x.e)}` : `${fmtP(sn(x.e - z))}–${fmtP(sn(x.e + z))}`, gcls = r.grade === 'Mạnh' ? 'good' : ['Ngược kỳ vọng', 'Tín hiệu chưa kiểm chứng'].includes(r.grade) ? 'bad' : '';
+      + L.map(r => { const x = r.x, b = r.b, one = x.mode !== 'trade', rr = planRR(x, r.px), rec = x.rec;
+        const sideTxt = planSide(x), zone = planZone(r.sym, x, r.live), gcls = r.grade === 'Mạnh' ? 'good' : ['Ngược kỳ vọng', 'Tín hiệu chưa kiểm chứng'].includes(r.grade) ? 'bad' : '';
         return `<tr data-s="${esc(r.sym)}" data-p="${esc(x.id)}"><td><b>${esc(r.sym)}</b></td><td>${fmtP(r.px)}</td><td class="${b && b.lean > 0 ? 'up' : b && b.lean < 0 ? 'dn' : ''}">${b ? `${b.lean > 0 ? T2('Tăng', 'Up') : b.lean < 0 ? T2('Giảm', 'Down') : T2('Trung tính', 'Neutral')} ${b.s > 0 ? '+' : ''}${b.s}` : ''}</td>`
           + `<td class="${x.dir > 0 ? 'up' : 'dn'}">${r.live ? '● ' : ''}${sideTxt}${x.when ? ` <span class="k">${fmtDate(x.when).slice(0, 5)}</span>` : ''}</td><td>${esc(tr(x.name))}</td><td>${zone}</td>${one ? '<td>–</td><td>–</td>' : `<td>${fmtP(x.s)} <span class="k">${pc(x.s, x.e)}</span></td><td>${fmtP(x.t)} <span class="k">${pc(x.t, x.e)}</span></td>`}`
           + `<td${!one && rr < 1.5 ? ' class="dn"' : ''}>${one ? '–' : rr.toFixed(1)}</td><td>${rec && rec.is ? `${rec.is.n ? (rec.is.r / rec.is.n >= 0 ? '+' : '') + (rec.is.r / rec.is.n).toFixed(2) : '—'} / ${rec.oos.n ? (rec.oos.r / rec.oos.n >= 0 ? '+' : '') + (rec.oos.r / rec.oos.n).toFixed(2) : '—'}R <span class="k">(${rec.is.n}/${rec.oos.n})</span>` : ''}</td><td class="vd ${gcls}">${tr(r.grade)}</td>`
@@ -7561,7 +7563,11 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   addEventListener('resize', fitChart); { const ro = new ResizeObserver(fitChart); for (const q of ['header.top', '.bar', '.ctx']) ro.observe(document.querySelector(q)); }
 
   // arrow through the filter's results when it is open, otherwise the watchlist
-  function stepSym(d) { const L = !$('scan').hidden && scan.shown.length ? scan.shown.map(r => r.code) : wl.list; if (!L.length) return; const i = L.indexOf(state.sym); loadSymbol(L[(i < 0 ? (d > 0 ? 0 : L.length - 1) : (i + d + L.length) % L.length)]); }
+  function scPick(code) {   // a stock out of the filter: with a pattern condition, the form that matched is drawn on it
+    const r = !$('scan').hidden && scan.hits.find(h => h.code === code); if (r && r.cp && !r.cp.tf && state.tf === 'D') { pat.on = true; plan.sel = null; pat.want = { ...r.cp, sym: code }; }
+    loadSymbol(code);
+  }
+  function stepSym(d) { const L = !$('scan').hidden && scan.shown.length ? scan.shown.map(r => r.code) : wl.list; if (!L.length) return; const i = L.indexOf(state.sym); scPick(L[(i < 0 ? (d > 0 ? 0 : L.length - 1) : (i + d + L.length) % L.length)]); }
   function pan(dx, zoom) { const r = chart.timeScale().getVisibleLogicalRange(); if (!r) return; const w = r.to - r.from; chart.timeScale().setVisibleLogicalRange(zoom ? { from: r.from + w * zoom, to: r.to } : { from: r.from + dx * w, to: r.to + dx * w }); }
 
   // ---------- conditions: shared by the stock filter and the strategy tester ----------
@@ -7603,11 +7609,45 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       if (mk2.length) { ev = new Int8Array(R.c.length); for (const x of mk2) if (x.kind === 'spike') x.marks.forEach((m, i) => { if (m) ev[i] = m; }); else for (const m of x.marks) if (m.i >= 0 && m.i < ev.length) ev[m.i] = m.dir || 2; }
       return { lines, ev }; });
   }
+  // ----- chart patterns as a condition: { k: 'cp', id, st, m } -----
+  // The detector above keeps only the final swings: a high that a later, higher high replaces disappears from the past. Here
+  // the swings arrive one by one, each k bars after it printed, so what a bar answers never changes afterwards.
+  // → [{ f, k, start, end, j, dir }]: forming on bars start … end - 1; j = the bar that broke out, or null.
+  const CP_SET = { any: null, bull: ['dbot', 'tbot', 'ihs', 'atri', 'fwedge'], bear: ['dtop', 'ttop', 'hs', 'dtri', 'rwedge'], tri: ['atri', 'dtri', 'stri'] };
+  const CP_ST = { form: T2('đang hình thành', 'forming'), up: T2('vừa phá vỡ lên', 'broke out upward'), dn: T2('vừa phá vỡ xuống', 'broke down'), brk: T2('vừa phá vỡ (cả hai chiều)', 'broke either way') };
+  const cpName = id => ({ any: T2('Mô hình bất kỳ', 'Any chart pattern'), bull: T2('Mô hình tăng bất kỳ', 'Any bullish pattern'), bear: T2('Mô hình giảm bất kỳ', 'Any bearish pattern'), tri: T2('Tam giác bất kỳ', 'Any triangle') })[id] || tr(PAT_NAME[id] || id);
+  const cpOk = x => (x.id in CP_SET || x.id in PAT_NAME) && x.st in CP_ST && x.m >= 0 && x.m <= 100;
+  const cpForms = R => memoOf(R, 'cpForms', () => {
+    const n = R.c.length, A = patATR(R), out = []; if (n < 30) return out;
+    for (const [k] of PAT_SCALE) {
+      const S = []; let last = [], prev = [];   // forms ending on the last swing and on the one before: the two still on show
+      const drop = (L, t) => { for (const x of L) x.exp = t; };
+      for (const s of patSwings(R, k, true)) {
+        const t = s.i + k, b = S[S.length - 1];
+        if (b && b.t === s.t) { if (s.t === 'H' ? s.p <= b.p : s.p >= b.p) continue; S[S.length - 1] = s; drop(last, t); }
+        else { S.push(s); drop(prev, t); prev = last; }
+        last = S.length < 3 ? [] : patForms(S, S.length - 1, A[s.i], R).map(f => ({ f, k, start: t, exp: Infinity })); out.push(...last);
+      }
+    }
+    for (const x of out) { const w = patTrade(x.f, R, x.k), sw = x.f.swings; x.j = w.j != null && w.j < x.exp ? w.j : null; x.dir = w.dir || 0;
+      x.end = Math.min(n, x.exp, w.j ?? w.at ?? Infinity, x.start + Math.max(10, sw[sw.length - 1].i - sw[0].i)); }
+    return out;
+  });
+  const cpWant = (x, g) => { const L = x.id in CP_SET ? CP_SET[x.id] : [x.id]; return (!L || L.includes(g.f.id)) && Math.round(g.f.sim * 100) >= x.m && (x.st === 'form' ? g.end > g.start : g.j != null && (x.st === 'brk' || (g.dir > 0) === (x.st === 'up'))); };
+  function cpArr(R, x) { const y = new Array(R.c.length).fill(0);   // a plain array: the evaluator reads anything else as one value
+    for (const g of cpForms(R)) if (cpWant(x, g)) { if (x.st === 'form') y.fill(1, g.start, g.end); else y[g.j] = 1; } return y; }
+  // the form behind a match in the last w bars: the closest to the ideal shape, with the level it breaks or broke at
+  function cpLast(R, x, w) {
+    const n = R.c.length, px = R.c[n - 1], g = cpForms(R).filter(q => cpWant(x, q) && (x.st === 'form' ? q.end > n - w : q.j >= n - w)).sort((a, b) => b.f.sim - a.f.sim)[0]; if (!g) return null;
+    const lv = x.st === 'form' ? patProject(g.f, n).map(p => p.trig).sort((a, b) => Math.abs(a - px) - Math.abs(b - px))[0] : g.f.lines ? (g.dir > 0 ? g.f.up(g.j) : g.f.lo(g.j)) : g.f.neck(g.j), sw = g.f.swings;
+    return { id: g.f.id, k: g.k, sim: Math.round(g.f.sim * 100), dir: g.dir, lv, gap: px / lv - 1, t0: dayOf(R.t[sw[0].i]), t1: dayOf(R.t[sw[sw.length - 1].i]), at: x.st === 'form' ? null : dayOf(R.t[g.j]) };
+  }
   const tfRank = tf => INTRA.has(tf) || +tf ? 0 : /W$/.test(tf) ? 2 : /[MQY]$/.test(tf) ? 3 : 1;
   const fAst = new Map(), fParse = f => { if (!fAst.has(f)) fAst.set(f, parseFormula(f)); return fAst.get(f); };
   function sideArr(R, x) {
     if (x.k === 'num') return +x.v;
     return memoOf(R, 'side' + JSON.stringify(x), () => {
+      if (x.k === 'cp') return cpArr(R, x);
       if (x.k === 'ind') { const L2 = indCalc(R, x.id, x.p).lines; return (L2[x.l || 0] || L2[0] || { values: N(R.c.length) }).values; }
       if (x.k === 'f') { const vars = k => ({ open: R.o, o: R.o, close: R.c, c: R.c, high: R.h, h: R.h, low: R.l, l: R.l, volume: R.v, v: R.v })[k] || (k === 'hl2' ? zip(R.h, R.l, (a, b) => (a + b) / 2) : k === 'hlc3' ? R.c.map((c, i) => (R.h[i] + R.l[i] + c) / 3)
           : k === 'ohlc4' ? R.c.map((c, i) => (R.o[i] + R.h[i] + R.l[i] + c) / 4) : k === 'bench' ? R.bench() || N(R.c.length) : CF[k] ? CF[k][1](R) : undefined);
@@ -7642,12 +7682,14 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   // the commonest formula, said in words: the high or low of the N candles before this one
   const fText = f => f.replace(/ref\((highest|lowest)\((high|low|close), ?(\d+)\), ?1\)/g, (_, h, s, n) => h === 'highest' ? T2(`đỉnh ${n} nến trước`, `prior ${n}-bar high`) : T2(`đáy ${n} nến trước`, `prior ${n}-bar low`))
     .replace(/sma\(close, ?(\d+)\)/g, 'MA$1').replace(/ref\((\w+), ?(\d+)\)/g, (_, x, n) => T2(`${x} ${n} nến trước`, `${x} ${n} bars ago`)).replace(/ and /g, ', ').replace(/\bclose\b/g, T2('giá đóng cửa', 'close'));
-  const sideText = x => !x ? '' : x.k === 'num' ? String(x.v) : x.k === 'f' ? fText(x.f) : x.k === 'ind' ? (d => { if (!d) return x.id; const M = indMeta(x.id, x.p), nm = tr(d.label(paramsOf({ type: x.id, p: x.p || {} }))); return M.lines.length > 1 ? `${nm} · ${M.lines[x.l || 0] || ''}` : nm; })(IND[x.id]) : (CF[x.k] || [x.k])[0];
+  const sideText = x => !x ? '' : x.k === 'num' ? String(x.v) : x.k === 'cp' ? `${cpName(x.id)} ${CP_ST[x.st] || ''}, ${T2('khớp', 'match')} ≥ ${x.m}%` : x.k === 'f' ? fText(x.f) : x.k === 'ind' ? (d => { if (!d) return x.id; const M = indMeta(x.id, x.p), nm = tr(d.label(paramsOf({ type: x.id, p: x.p || {} }))); return M.lines.length > 1 ? `${nm} · ${M.lines[x.l || 0] || ''}` : nm; })(IND[x.id]) : (CF[x.k] || [x.k])[0];
   const condText = c => `${sideText(c.a)}${c.op === 'true' ? '' : ' ' + (COP[c.op] || '')}${/^ev|true/.test(c.op) ? '' : ' ' + sideText(c.b)}${+c.n > 1 ? T2(` (trong ${c.n} nến)`, ` (within ${c.n} bars)`) : ''}${c.tf ? ` [${TF_LABEL[c.tf]}]` : ''}`;
-  const sideOpts = (() => { let h = null; return () => h || (h = `<option value="num">${T2('Số…', 'Number…')}</option><optgroup label="${T2('Giá và khối lượng', 'Price and volume')}">${Object.entries(CF).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</optgroup><option value="f">${T2('Công thức…', 'Formula…')}</option>`
+  const sideOpts = (() => { let h = null; return () => h || (h = `<option value="num">${T2('Số…', 'Number…')}</option><optgroup label="${T2('Giá và khối lượng', 'Price and volume')}">${Object.entries(CF).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('')}</optgroup><option value="f">${T2('Công thức…', 'Formula…')}</option><option value="cp">${T2('Mô hình giá (hai đáy, tam giác…)', 'Chart pattern (double bottom, triangle…)')}</option>`
     + GROUPS.map(g => [g, Object.keys(IND).filter(id => IND[id].group === g && indOk(id))]).filter(x => x[1].length).map(([g, ids]) => `<optgroup label="${esc(tr(g))}">${ids.map(id => `<option value="ind:${id}">${esc(tr(IND[id].name))}</option>`).join('')}</optgroup>`).join('')); })();
   function sideEd(x, side) {
-    const v = x.k === 'ind' ? 'ind:' + x.id : x.k; let h = `<select data-s="${side}" data-f="k" aria-label="${side === 'a' ? T2('Vế trái', 'Left side') : T2('Vế phải', 'Right side')}">${sideOpts().replace(`value="${v}"`, `value="${v}" selected`)}</select>`;
+    const v = x.k === 'ind' ? 'ind:' + x.id : x.k; let h = `<select data-s="${side}" data-f="k" aria-label="${side === 'a' ? T2('Vế trái', 'Left side') : T2('Vế phải', 'Right side')}">${(side === 'a' ? sideOpts() : sideOpts().replace(/<option value="cp">.*?<\/option>/, '')).replace(`value="${v}"`, `value="${v}" selected`)}</select>`;
+    if (x.k === 'cp') { const sel = (f, t, L) => `<select data-s="${side}" data-f="${f}" aria-label="${t}">${L.map(([k, n]) => `<option value="${k}"${String(x[f]) === String(k) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+      h += sel('id', T2('Mô hình', 'Pattern'), Object.keys(CP_SET).concat(Object.keys(PAT_NAME)).map(k => [k, cpName(k)])) + sel('st', T2('Giai đoạn', 'Stage'), Object.entries(CP_ST)) + sel('m', T2('Độ khớp', 'Match'), [70, 80, 90].map(v => [v, `${T2('khớp', 'match')} ≥ ${v}%`])); }
     if (x.k === 'num') h += `<input type="number" step="any" data-s="${side}" data-f="v" value="${esc(x.v)}" aria-label="${T2('Giá trị', 'Value')}">`;
     if (x.k === 'f') h += `<input type="text" class="cf" data-s="${side}" data-f="f" value="${esc(x.f || '')}" placeholder="sma(close,50) > sma(close,200)" aria-label="${T2('Công thức', 'Formula')}">`;
     if (x.k === 'ind') { const d = IND[x.id], M = indMeta(x.id, x.p), pp = paramsOf({ type: x.id, p: x.p || {} });
@@ -7660,8 +7702,8 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     let ed = -1; const tfl = () => typeof tfs === 'function' ? tfs() : tfs;
     const draw2 = () => { const L2 = get(); if (ed >= L2.length) ed = -1;
       host.innerHTML = L2.map((c, i) => `<span class="cchip${i === ed ? ' on' : ''}"><button type="button" data-ed="${i}" title="${T2('Sửa điều kiện', 'Edit condition')}">${esc(condText(c))}</button><button type="button" data-del="${i}" aria-label="${T2('Bỏ điều kiện', 'Remove condition')}">×</button></span>`).join('')
-        + `<button type="button" class="cadd" data-new="1">+ ${T2('Điều kiện', 'Condition')}</button>${ready ? `<select class="ready" data-ready="1" aria-label="${T2('Thêm điều kiện có sẵn', 'Add a ready-made condition')}"><option value="">${T2('+ Có sẵn…', '+ Ready-made…')}</option>${SCANS.filter(x => !JSON.stringify(x[2]).includes('"rs"')).map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select>` : ''}`;
-      if (ed >= 0) { const c = L2[ed], ev = c.a.k === 'ind' && indMeta(c.a.id, c.a.p), ops = COPS.filter(([k]) => /^ev/.test(k) ? ev && ev.ev : k === 'true' ? c.a.k === 'f' : !ev || ev.lines.length);
+        + `<button type="button" class="cadd" data-new="1">+ ${T2('Điều kiện', 'Condition')}</button>${ready ? `<select class="ready" data-ready="1" aria-label="${T2('Thêm điều kiện có sẵn', 'Add a ready-made condition')}"><option value="">${T2('+ Có sẵn…', '+ Ready-made…')}</option>${SCANS.filter(x => !x[3] && !JSON.stringify(x[2]).includes('"rs"')).map(x => `<option value="${x[0]}">${esc(x[1])}</option>`).join('')}</select>` : ''}`;
+      if (ed >= 0) { const c = L2[ed], ev = c.a.k === 'ind' && indMeta(c.a.id, c.a.p), ops = COPS.filter(([k]) => /^ev/.test(k) ? ev && ev.ev : k === 'true' ? c.a.k === 'f' || c.a.k === 'cp' : c.a.k !== 'cp' && (!ev || ev.lines.length));
         host.insertAdjacentHTML('beforeend', `<div class="ced" data-c="${ed}">${sideEd(c.a, 'a')}<select data-f="op" aria-label="${T2('So sánh', 'Comparison')}">${ops.map(([k, t]) => `<option value="${k}"${k === c.op ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>${/^ev|true/.test(c.op) ? '' : sideEd(c.b || { k: 'num', v: 0 }, 'b')}`
           + `<label class="cp">${T2('trong', 'within')}<input type="number" data-f="n" min="1" max="250" value="${c.n || 1}">${T2('nến', 'bars')}</label>${tfl().length ? `<select data-f="tf" aria-label="${T2('Khung nến', 'Candle')}"><option value="">${T2('khung gốc', 'base candle')}</option>${tfl().map(t => `<option value="${t}"${t === c.tf ? ' selected' : ''}>${esc(TF_LABEL[t])}</option>`).join('')}</select>` : ''}<span class="cerr"></span></div>`); } };
     host.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const L2 = get();
@@ -7671,18 +7713,20 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     host.addEventListener('change', e => { if (e.target.dataset.ready) { const x = SCANS.find(y => y[0] === e.target.value); if (x) { const L2 = get(), has = new Set(L2.map(c => JSON.stringify(c))); for (const c of clone(x[2])) if (!has.has(JSON.stringify(c))) L2.push(c); ed = -1; draw2(); done(); } return; }
       const q = e.target, box = q.closest('.ced'); if (!box) return; const c = get()[+box.dataset.c], x = q.dataset.s ? (c[q.dataset.s] = c[q.dataset.s] || { k: 'num', v: 0 }) : null, f = q.dataset.f;
       if (q.dataset.p) { x.p = Object.assign({}, x.p, { [q.dataset.p]: +q.value }); }
-      else if (f === 'k') { const v = q.value; c[q.dataset.s] = v.startsWith('ind:') ? { k: 'ind', id: v.slice(4), p: {}, l: 0 } : v === 'num' ? { k: 'num', v: 0 } : v === 'f' ? { k: 'f', f: 'close > sma(close, 50)' } : { k: v };
-        if (q.dataset.s === 'a') { const M = v.startsWith('ind:') && indMeta(v.slice(4), {}); if (M && M.ev && (!M.lines.length || /^(candles|diverg|keyrev|barpat|gaps|cross)$/.test(v.slice(4)))) c.op = 'ev1'; else if (v === 'f') c.op = 'true'; else if (/^ev|true/.test(c.op)) c.op = 'gt'; } }
+      else if (f === 'k') { const v = q.value; c[q.dataset.s] = v.startsWith('ind:') ? { k: 'ind', id: v.slice(4), p: {}, l: 0 } : v === 'num' ? { k: 'num', v: 0 } : v === 'f' ? { k: 'f', f: 'close > sma(close, 50)' } : v === 'cp' ? { k: 'cp', id: 'dbot', st: 'form', m: 70 } : { k: v };
+        if (q.dataset.s === 'a') { const M = v.startsWith('ind:') && indMeta(v.slice(4), {}); if (M && M.ev && (!M.lines.length || /^(candles|diverg|keyrev|barpat|gaps|cross)$/.test(v.slice(4)))) c.op = 'ev1'; else if (v === 'f' || v === 'cp') c.op = 'true'; else if (/^ev|true/.test(c.op)) c.op = 'gt'; } }
       else if (f === 'f') { try { parseFormula(q.value); x.f = q.value; } catch (err) { box.querySelector('.cerr').textContent = tr(err.message); return; } }
-      else if (f === 'v') x.v = +q.value; else if (f === 'l') x.l = +q.value; else if (f === 'n') c.n = Math.max(1, +q.value || 1); else c[f] = q.value;
+      else if (f === 'v') x.v = +q.value; else if (f === 'id' || f === 'st') x[f] = q.value; else if (f === 'm') x.m = +q.value; else if (f === 'l') x.l = +q.value; else if (f === 'n') c.n = Math.max(1, +q.value || 1); else c[f] = q.value;
       draw2(); done(); });
     draw2(); return { draw: draw2, close: () => { ed = -1; draw2(); }, add: () => host.querySelector('[data-new]').click() };
   }
-  const I = (id, p, l) => ({ k: 'ind', id, p: p || {}, l: l || 0 }), NU = v => ({ k: 'num', v }), FO = f => ({ k: 'f', f }), CO = (a, op, b, n, tf) => ({ a: typeof a === 'string' ? { k: a } : a, op, b: typeof b === 'number' ? NU(b) : typeof b === 'string' ? { k: b } : b, n: n || 1, tf: tf || '' });
+  const I = (id, p, l) => ({ k: 'ind', id, p: p || {}, l: l || 0 }), NU = v => ({ k: 'num', v }), FO = f => ({ k: 'f', f }), CP = (id, st, m) => ({ k: 'cp', id, st, m: m || 70 }), CO = (a, op, b, n, tf) => ({ a: typeof a === 'string' ? { k: a } : a, op, b: typeof b === 'number' ? NU(b) : typeof b === 'string' ? { k: b } : b, n: n || 1, tf: tf || '' });
   const clone = x => JSON.parse(JSON.stringify(x));
 
   // ---------- stock filter: every listed stock (HOSE, HNX, UPCoM), any condition above ----------
   const SCANS = [
+    ['rkall', T2('Xếp hạng TA + FA', 'Top by TA + FA'), [], 'all'], ['rkta', T2('Xếp hạng TA', 'Top by TA'), [], 'ta'], ['rkfa', T2('Xếp hạng FA', 'Top by FA'), [], 'fa'],
+    ['rkcp', T2('Xếp hạng theo mô hình tăng', 'Top by bullish pattern'), [CO(CP('bull', 'form'), 'true')], 'cp'],
     ['brk', T2('Vượt đỉnh 20 phiên, khối lượng lớn', '20-day breakout on volume'), [CO('close', 'gt', FO('ref(highest(high, 20), 1)')), CO('vr', 'gt', 1.5)]],
     ['hi52', T2('Sát đỉnh 52 tuần', 'Near the 52-week high'), [CO('dhi', 'gt', -3)]],
     ['trend', T2('Xu hướng tăng mạnh (Minervini)', 'Strong uptrend (Minervini)'), [CO(FO('close > sma(close,50) and sma(close,50) > sma(close,150) and sma(close,150) > sma(close,200) and sma(close,200) > ref(sma(close,200),20)'), 'true'), CO('dlo', 'gt', 30), CO('dhi', 'gt', -25), CO('rs', 'gt', 70)]],
@@ -7697,11 +7741,16 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     ['vol', T2('Khối lượng đột biến, giá tăng', 'Volume spike, price up'), [CO('vr', 'gt', 2), CO('chg', 'gt', 2)]],
     ['div', T2('Phân kỳ tăng', 'Bullish divergence'), [CO(I('diverg'), 'ev1', null, 5)]],
     ['cdl', T2('Mẫu nến tăng', 'Bullish candle pattern'), [CO(I('candles'), 'ev1')]],
+    ['dbf', T2('Hai đáy đang hình thành', 'Double bottom forming'), [CO(CP('dbot', 'form'), 'true')]],
+    ['ihsf', T2('Vai đầu vai ngược đang hình thành', 'Inverse head and shoulders forming'), [CO(CP('ihs', 'form'), 'true')]],
+    ['triup', T2('Phá vỡ lên khỏi tam giác', 'Breakout from a triangle'), [CO(CP('tri', 'up'), 'true', null, 5)]],
+    ['cpup', T2('Phá vỡ lên khỏi mô hình bất kỳ', 'Breakout from any chart pattern'), [CO(CP('any', 'up'), 'true', null, 3)]],
+    ['cpdn', T2('Phá vỡ xuống khỏi mô hình bất kỳ', 'Breakdown from any chart pattern'), [CO(CP('any', 'dn'), 'true', null, 3)]],
     ['wk', T2('RSI tuần trên 60', 'Weekly RSI above 60'), [CO(I('rsi', { len: 14 }), 'gt', 60, 1, 'W')]],
     ['dead', T2('MA50 cắt xuống MA200', 'Death cross 50/200'), [CO(I('sma', { len: 50 }), 'xdn', I('sma', { len: 200 }), 5)]],
     ['brkdn', T2('Thủng đáy 20 phiên', '20-day breakdown'), [CO('close', 'lt', FO('ref(lowest(low, 20), 1)'))]],
   ];
-  const scan = { spec: { conds: [], mode: 'all', u: '', sec: '', val: 5, pe: '', pb: '', cap: '' }, name: '', M: null, at: 0, nq: 5, shown: [], hits: [], ratios: {}, sort: 'val20', desc: true, view: 't', busy: null, seen: null, tok: 0, sector: new Map(), secs: [], idx: {} };
+  const scan = { spec: { conds: [], mode: 'all', u: '', sec: '', val: 5, pe: '', pb: '', cap: '', rank: '', top: 10 }, name: '', fa: {}, entry: {}, finC: new Set(), M: null, at: 0, nq: 5, shown: [], hits: [], ratios: {}, sort: 'val20', desc: true, view: 't', busy: null, seen: null, tok: 0, sector: new Map(), secs: [], idx: {} };
   { let s = null; try { s = JSON.parse(safeGet('pt-ta-scan') || 'null'); } catch (e) { /* default */ } if (s && Array.isArray(s.conds)) Object.assign(scan.spec, s); else scan.spec.conds = clone(SCANS[0][2]); }
   const scansGet = () => { try { return JSON.parse(safeGet('pt-ta-scans') || '{}') || {}; } catch (e) { return {}; } };
   document.body.insertAdjacentHTML('beforeend', `<aside id="scan" data-notr aria-label="${T2('Bộ lọc cổ phiếu', 'Stock screener')}" hidden>
@@ -7714,12 +7763,13 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       <details class="more scflt" id="scFlt"><summary></summary><div class="menu"><label title="${T2('Giá trị giao dịch trung bình 20 phiên, tỷ đồng', '20-day average value traded, VND bn')}">${T2('GTGD TB20 ≥', 'Avg value ≥')} <input id="scVal" type="number" min="0" step="1"> ${T2('tỷ', 'bn')}</label>
       <label>P/E ≤ <input id="scPe" type="number" min="0" step="1"></label><label>P/B ≤ <input id="scPb" type="number" min="0" step="0.1"></label><label>${T2('Vốn hóa ≥', 'Mkt cap ≥')} <input id="scCap" type="number" min="0" step="1"> ${T2('nghìn tỷ', 'tn')}</label></div></details></div>
     <div class="scrbar condbar"><select id="scMode" aria-label="${T2('Cách kết hợp', 'Combine')}"></select><div id="scConds" class="conds"></div></div>
-    <div class="scrbar"><button type="button" class="primary" id="scRun">${T2('Lọc', 'Run')}</button><span class="seg"><button type="button" data-v="t">${T2('Bảng', 'Table')}</button><button type="button" data-v="m">${T2('Bản đồ nhiệt', 'Heatmap')}</button></span>
+    <div class="scrbar"><button type="button" class="primary" id="scRun">${T2('Lọc', 'Run')}</button><label>${T2('Xếp hạng', 'Rank by')} <select id="scRank"><option value="">${T2('không', 'none')}</option><option value="all">TA + FA</option><option value="ta">${T2('TA (điểm vào)', 'TA (entry)')}</option><option value="fa">${T2('FA (giá trị dài hạn)', 'FA (long-term value)')}</option><option value="cp">${T2('độ khớp mô hình', 'pattern match')}</option></select></label><label id="scTopL">Top <input id="scTop" type="number" min="1" max="500" step="1"></label><span class="seg"><button type="button" data-v="t">${T2('Bảng', 'Table')}</button><button type="button" data-v="m">${T2('Bản đồ nhiệt', 'Heatmap')}</button></span>
       <button type="button" id="scHist" title="${T2('Lợi suất 5 và 20 phiên sau khi một mã vừa thỏa bộ lọc, trên toàn thị trường', 'Return 5 and 20 sessions after a stock newly met the filter, across the market')}">${T2('Kiểm tra quá khứ', 'Past results')}</button><button type="button" id="scToSt">${T2('Thử thành chiến lược', 'Test as a strategy')}</button>
       <details class="more" id="scMore"><summary>${T2('Thêm', 'More')}</summary><div class="menu"><button type="button" id="scWl">${T2('Lưu kết quả thành danh mục…', 'Save results as a watchlist…')}</button><button type="button" id="scSig">${T2('Xem tín hiệu của các mã này', 'Signals board for these')}</button><button type="button" id="scCsv">${T2('Tải CSV', 'Download CSV')}</button></div></details>
       <label class="ed-chk" title="${T2('Trong phiên: lọc lại mỗi phút và báo mã mới lọt vào', 'During the session: re-run every minute and report new entries')}"><input type="checkbox" id="scAuto"> ${T2('Tự cập nhật, báo mã mới', 'Auto-refresh, alert new')}</label></div>
     <div id="scHistOut"></div><div class="scrwrap scres" id="scRes" tabindex="0"></div>
     <p class="k scnote">${T2('Giá điều chỉnh của VNDirect, nến ngày. Mũi tên lên, xuống để lướt qua từng mã trên biểu đồ.', 'VNDirect adjusted prices, daily candles. Use the up and down arrows to step through the stocks on the chart.')}</p></aside>`);
+  const RKS = { all: 'TA + FA', ta: 'TA', fa: 'FA', cp: T2('độ khớp mô hình', 'pattern match') };
   const modeOpts = (sel, n, cur) => { $(sel).innerHTML = `<option value="all">${T2('Thỏa tất cả', 'Match all')}</option><option value="any">${T2('Thỏa ít nhất 1', 'Match any')}</option>${Array.from({ length: Math.max(0, n - 2) }, (_, i) => `<option value="${i + 2}">${T2(`Thỏa ít nhất ${i + 2}`, `Match at least ${i + 2}`)}</option>`).join('')}`; $(sel).value = cur; if (!$(sel).value) $(sel).value = 'all'; };
   // relative strength rank: 40% the last quarter's return, 20% each of the three before, ranked 1-99 among all stocks that day
   function rsRanks(M, L2) { const D = M.dates.length, by = Array.from({ length: D }, () => []);
@@ -7734,12 +7784,50 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     try { await scan.busy; } finally { scan.busy = null; } return scan.M;
   }
   async function scMeta() {   // sectors (ICB level 2) and index members
-    if (!scan.secs.length) try { const j = await getJSON(`${FINFO}/industry_classification?q=industryLevel:2&size=100`); for (const g of j.data || []) { const nm = (EN ? g.englishName : g.vietnameseName) || g.vietnameseName; scan.secs.push(nm); for (const c of String(g.codeList || '').split(',')) if (c) scan.sector.set(c, nm); }
+    if (!scan.secs.length) try { const j = await getJSON(`${FINFO}/industry_classification?q=industryLevel:2&size=100`); for (const g of j.data || []) { const nm = (EN ? g.englishName : g.vietnameseName) || g.vietnameseName; scan.secs.push(nm); for (const c of String(g.codeList || '').split(',')) if (c) { scan.sector.set(c, nm); if (RK_FIN.has(g.industryCode)) scan.finC.add(c); } }
       scan.secs.sort(); $('scSec').innerHTML = `<option value="">${T2('Mọi ngành', 'All sectors')}</option>` + scan.secs.map(x => `<option>${esc(x)}</option>`).join(''); $('scSec').value = scan.spec.sec; } catch (e) { /* no sector filter */ }
     const u = scan.spec.u; if (/^VN/.test(u) && !scan.idx[u]) scan.idx[u] = new Set(await sigList(u));
   }
   const scMetrics = R => memoOf(R, 'met', () => { const n = R.c.length, c = R.c, b = k => n > k ? c[n - 1] / c[n - 1 - k] - 1 : null, v20 = SMA(R.val, Math.min(20, n))[n - 1];
     return { code: R.sym, floor: R.floor, px: c[n - 1], d1: n > 1 ? c[n - 1] / c[n - 2] - 1 : null, w1: b(5), m1: b(21), m3: b(63), y1: b(250), val: R.val[n - 1], val20: v20, vr: CF.vr[1](R)[n - 1], rs: R.rs[n - 1], dhi: CF.dhi[1](R)[n - 1] }; });
+  // ----- ranking: TA = where the price stands, FA = what the business earns for that price -----
+  // Chosen on every month from 12/2017 to 12/2026: closeness to the 52-week high, small daily swings, cheap earnings and
+  // cash flow ordered the stocks that followed; three-month momentum, RS and breakouts did not, so they are left out.
+  const RK_FIN = new Set(['8300', '8500', '8700']);   // banks, insurers, brokers: operating cash flow says nothing there
+  function taRaw(R) { const n = R.c.length, i = n - 1, c = R.c, ma = k => n >= k ? SMA(c, k)[i] : null, a = RMA(TR({ h: R.h, l: R.l, c }), 14)[i], m50 = ma(50), m200 = ma(200), dhi = CF.dhi[1](R)[i];
+    return m200 == null || dhi == null || a == null ? null : { dhi, calm: -a / c[i], tr: +(c[i] > m50) + +(m50 > m200) + +(m50 > SMA(c, 50)[i - 20]) }; }
+  function faRaw(data, today) {   // one stock's last nine quarters → return on equity, cash flow on equity, growth of the last quarter
+    const q = finRows(data).filter(x => x.np != null), x = q[q.length - 1]; if (!x || (Date.parse(today) - Date.parse(x.d)) / 864e5 > 200) return null;
+    const p = q.find(y => y.d === ago(x.d, 1)) || {}, e = finVals(q, 'np', true).get(x.d), o = finVals(q, 'ocf', true).get(x.d), g = (a, b) => a != null && b ? Math.max(-2, Math.min(3, (a - b) / Math.abs(b))) : null;
+    return { d: x.d, roe: e != null && x.eq > 0 && p.eq > 0 ? 2 * e / (x.eq + p.eq) : null, ocf: o != null && x.eq > 0 ? o / x.eq : null, gp: g(x.np, p.np), gr: g(x.rev, p.rev) }; }
+  // L: [{ ta: taRaw, fa: faRaw, pe, sec, fin, ref }] → ta, fa and all (0-100) on each: percentiles among the ref stocks
+  function rankScores(L) {
+    const ref = L.filter(x => x.ref), mean = (...a) => { const v = a.filter(fin); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; }, mid = a => { const v = a.filter(fin).sort((p, q) => p - q), k = v.length; return k ? (v[(k - 1) >> 1] + v[k >> 1]) / 2 : null; };
+    const pct = f => { const S = ref.map(f).filter(fin).sort((a, b) => a - b), n = S.length, at = (v, eq) => { let a = 0, b = n; while (a < b) { const m = (a + b) >> 1; if (S[m] < v || eq && S[m] === v) a = m + 1; else b = m; } return a; }; return x => { const v = f(x); return n && fin(v) ? 50 * (at(v, false) + at(v, true)) / n : null; }; };
+    const sc = (k, f) => { const p = pct(f); return L.map(p).map((v, i) => { L[i][k] = v; }); };
+    const ep = x => Math.abs(x.pe) > 0.5 ? 1 / x.pe : null, by = new Map(); for (const x of ref) if (ep(x) != null) (by.get(x.sec) || by.set(x.sec, []).get(x.sec)).push(ep(x));
+    const M0 = mid(ref.map(ep)), med = new Map([...by].map(([k, v]) => [k, v.length >= 5 ? mid(v) : M0])), P = (k, f) => pct(x => x[k] && fin(x[k][f]) ? x[k][f] : null);
+    const a = [P('ta', 'dhi'), P('ta', 'calm'), P('ta', 'tr')], v1 = pct(ep), v2 = pct(x => ep(x) == null ? null : ep(x) - (med.get(x.sec) ?? M0)), q1 = P('fa', 'roe'), q2 = pct(x => x.fa && !x.fin && fin(x.fa.ocf) ? x.fa.ocf : null), g1 = P('fa', 'gp'), g2 = P('fa', 'gr');
+    for (const x of L) { x.part = { val: mean(v1(x), v2(x)), qua: mean(q1(x), q2(x)), gro: mean(g1(x), g2(x)), hi: a[0](x), calm: a[1](x), tr: a[2](x) }; }
+    sc('sTa', x => x.ta ? mean(x.part.hi, x.part.calm, x.part.tr) : null); sc('sFa', x => [x.part.val, x.part.qua, x.part.gro].filter(fin).length > 1 ? mean(x.part.val, x.part.qua, x.part.gro) : null);
+    sc('sAll', x => fin(x.sTa) && fin(x.sFa) ? (x.sTa + x.sFa) / 2 : null); return L;
+  }
+  async function scScores(M, extra) {   // every liquid stock of the market, so a score does not depend on the group on screen
+    const ref = M.R.filter(R => scLive(R, M) && scMetrics(R).val20 >= 5), all = [...new Set(ref.concat(extra))], today = M.dates[M.dates.length - 1], need = all.map(R => R.sym).filter(c => !(c in scan.fa)), parts = [];
+    for (let i = 0; i < need.length; i += 60) parts.push(need.slice(i, i + 60));
+    const from = new Date(Date.parse(today) - 27 * 30.5 * 864e5).toISOString().slice(0, 10);
+    const got = await Promise.all([scRatios(all.map(R => R.sym)), ...parts.map(async p => { try { const j = await getJSON(`${FINFO}/financial_statements?q=code:${p.join(',')}~reportType:QUARTER~fiscalDate:gte:${from}~itemCode:23000,21001,421701,14000,32000&size=9999&fields=code,itemCode,fiscalDate,numericValue,createdDate`), by = {}; for (const c of p) by[c] = []; for (const x of j.data || []) if (by[x.code]) by[x.code].push(x); for (const c of p) scan.fa[c] = faRaw(by[c], today); return true; } catch (e) { return false; } })]);
+    scan.faBad = got.slice(1).includes(false); const S = new Set(ref);
+    return new Map(rankScores(all.map(R => ({ code: R.sym, ref: S.has(R), ta: taRaw(R), fa: scan.fa[R.sym] || null, pe: (scan.ratios[R.sym] || {}).pe, sec: scan.sector.get(R.sym) || '', fin: scan.finC.has(R.sym) }))).map(x => [x.code, x]));
+  }
+  // the buy plan of a ranked stock: the chart's own automatic plans, only feasible ones with a winning record; a live signal first
+  async function scEntries(codes, tok) {
+    const need = codes.filter(c => !(c in scan.entry)); if (!need.length) return; await floorsOf(need).catch(() => { /* prices stay unrounded */ });
+    const one = async sym => { try { let rows = sigS.cache.get(sym); if (!rows) { rows = await loadDaily(sym); sigS.cache.set(sym, rows); }
+        const cl = closedRows(rows, 'D', sym), now = cl.length < rows.length ? rows[rows.length - 1] : null, px = rows[rows.length - 1].c, x = planCore(cl, { sym, tf: 'D', now }, 1).filter(y => !/^atr/.test(y.id) && !y.bad && planScore(y) >= 0.1).sort((a, b) => !!b.live - !!a.live || planScore(b) - planScore(a))[0];
+        if (!x) scan.entry[sym] = null; else { const v = x.live && x.sig ? { ...x, e: x.sig.e, s: x.sig.s, t: x.sig.t } : x; scan.entry[sym] = { zone: planZone(sym, v, x.live), name: tr(x.name), live: !!x.live, e: v.e, s: v.s, t: v.t, rr: planRR(x, px) }; } } catch (e) { /* left blank, tried again next time */ } };
+    for (let k = 0; k < need.length && tok === scan.tok; k += 5) { await Promise.all(need.slice(k, k + 5).map(one)); if (tok === scan.tok) scRender(); }
+  }
   const scLive = (R, M) => R.idx[R.idx.length - 1] === M.dates.length - 1;   // still quoted in the last session
   function scPool(M) { const s = scan.spec, S = s.u === 'wl' ? new Set(wl.list) : /^VN/.test(s.u) ? scan.idx[s.u] : null;
     return M.R.filter(R => scLive(R, M) && (!s.u || (S ? S.has(R.sym) : R.floor === s.u)) && (!s.sec || scan.sector.get(R.sym) === s.sec) && scMetrics(R).val20 >= (+s.val || 0)); }
@@ -7751,12 +7839,17 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       const pool = scPool(M); let hits = [], t0 = performance.now();
       for (let k = 0; k < pool.length; k++) { const R = pool[k]; if (R.memo.size > 160) R.memo.clear(); const y = s.conds.length ? comboArr(R, s.conds, s.mode, true) : null; if (!y || y[y.length - 1]) hits.push(R);
         if (performance.now() - t0 > 40) { scSay(`${k}/${pool.length}…`); await new Promise(r => setTimeout(r)); if (tok !== scan.tok) return; t0 = performance.now(); } }
-      let rows = hits.map(R => { const m = Object.assign({ sec: scan.sector.get(R.sym) || '', R }, scMetrics(R)); s.conds.forEach((c, i) => { const Q = c.tf ? hiR(R, c.tf) : R, last = x => { if (!x || x.k === 'num' || x.k === 'close') return null; const a = sideArr(Q, x); return isArr(a) ? a[a.length - 1] : null; }; if (!/^ev|true/.test(c.op)) { m['a' + i] = last(c.a); m['b' + i] = last(c.b); } }); return m; });
+      let rows = hits.map(R => { const m = Object.assign({ sec: scan.sector.get(R.sym) || '', R }, scMetrics(R)); s.conds.forEach((c, i) => { const Q = c.tf ? hiR(R, c.tf) : R, last = x => { if (!x || x.k === 'num' || x.k === 'close') return null; const a = sideArr(Q, x); return isArr(a) ? a[a.length - 1] : null; }; if (!/^ev|true/.test(c.op)) { m['a' + i] = last(c.a); m['b' + i] = last(c.b); } if (c.a.k === 'cp' && !m.cp) { m.cp = cpLast(Q, c.a, Math.max(1, +c.n || 1)); if (m.cp) { m.cpT = `${cpName(m.cp.id)}${m.cp.at ? ` ${m.cp.dir > 0 ? '↑' : '↓'} ${fmtDate(m.cp.at).slice(0, 5)}` : ''}`; m.cpM = m.cp.sim; m.cpL = m.cp.lv; m.cpG = m.cp.gap; m.cp.tf = c.tf || ''; } } }); return m; });
       if (+s.pe || +s.pb || +s.cap) { await scRatios(rows.map(r => r.code)); if (tok !== scan.tok) return; const R = scan.ratios; rows = rows.filter(r => { const q = R[r.code] || {}; return (!+s.pe || q.pe > 0 && q.pe <= +s.pe) && (!+s.pb || q.pb > 0 && q.pb <= +s.pb) && (!+s.cap || q.cap >= +s.cap * 1e12); }); }
+      scan.found = rows.length;
+      if (s.rank) { scSay(T2('Đang chấm điểm…', 'Scoring…')); const Z = await scScores(M, rows.map(r => r.R)); if (tok !== scan.tok) return; const key = { ta: 'sTa', fa: 'sFa', all: 'sAll', cp: 'cpM' }[s.rank];
+        for (const r of rows) { const z = Z.get(r.code); Object.assign(r, { sTa: z.sTa, sFa: z.sFa, sAll: z.sAll, part: z.part, fa: z.fa }); }
+        rows = rows.filter(r => fin(r[key])).sort((a, b) => b[key] - a[key] || (b.sAll ?? -1) - (a.sAll ?? -1)).slice(0, +s.top > 0 ? +s.top : undefined); rows.forEach((r, i) => { r.rk = i + 1; }); }
       scan.hits = rows; scan.date = M.dates[M.dates.length - 1]; scan.pool = pool.length;
       const now = new Set(rows.map(r => r.code)), key = JSON.stringify(s); if ($('scAuto').checked && scan.seen && scan.seen.key === key) { const fresh = [...now].filter(c => !scan.seen.set.has(c)); if (fresh.length) { beep(); toast(T2('Mới lọt vào bộ lọc: ', 'New in the filter: ') + fresh.slice(0, 12).join(', ')); } }
       scan.seen = { key, set: scan.seen && scan.seen.key === key ? new Set([...scan.seen.set, ...now]) : now }; scRender();
       scRatios(rows.slice(0, 300).map(r => r.code)).then(ch => { if (ch && tok === scan.tok) scRender(); });
+      if (scBuy()) scEntries(rows.slice(0, 20).map(r => r.code), tok).catch(e => console.warn(e));   // ponytail: 20 plans at most, each needs the stock's whole history
     } catch (e) { console.warn(e); if (tok === scan.tok) scSay(T2('Không tải được dữ liệu: ', 'Could not load the data: ') + (e.message || '')); }
     finally { if (tok === scan.tok) $('scRun').disabled = false; }
   }
@@ -7765,16 +7858,22 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     await Promise.all(parts.map(async p => { try { const j = await getJSON(`${FINFO}/ratios/latest?filter=itemCode:51003,51006,51012&where=code:${p.join(',')}&order=reportDate&fields=code,itemCode,value`); for (const r of j.data || []) if (scan.ratios[r.code]) scan.ratios[r.code][{ 51003: 'cap', 51006: 'pe', 51012: 'pb' }[r.itemCode]] = r.value; } catch (e) { for (const c of p) delete scan.ratios[c]; } })); return true;
   }
   const pcs = (x, d = 1) => x == null || !isFinite(x) ? '' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(d)}%`, ud = x => x == null ? '' : x >= 0 ? 'up' : 'dn', sig = v => v == null || !isFinite(v) ? '' : Math.abs(v) >= 1e5 ? fmtVol(v) : Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(2);
+  const scBuy = () => scan.spec.rank && scan.spec.rank !== 'fa' && !scan.spec.conds.some(c => c.a.k === 'cp' && (c.a.st === 'dn' || c.a.id === 'bear' || CP_SET.bear.includes(c.a.id)));   // no buy zone beside a bearish pattern
   function scCols() {
-    const C2 = [['code', T2('Mã', 'Code'), r => `<b>${r.code}</b>`], ['floor', T2('Sàn', 'Exch.'), r => r.floor], ['px', T2('Giá', 'Price'), r => nf2.format(r.px)], ['d1', '1D', r => pcs(r.d1), 1]];
+    const rk = scan.spec.rank, sc = (k, t, tip) => [k, t, r => r[k] == null ? '' : `<span title="${esc(tip(r))}">${Math.round(r[k])}</span>`], n0 = v => v == null ? '–' : Math.round(v), en = f => r => { const e = scan.entry[r.code]; return e ? f(e, r) : ''; };
+    const C2 = (rk ? [['rk', '#', r => r.rk]] : []).concat([['code', T2('Mã', 'Code'), r => `<b>${r.code}</b>`], ['floor', T2('Sàn', 'Exch.'), r => r.floor], ['px', T2('Giá', 'Price'), r => nf2.format(r.px)], ['d1', '1D', r => pcs(r.d1), 1]]);
+    if (rk) { C2.push(sc('sTa', 'TA', r => T2(`Gần đỉnh 52 tuần ${n0(r.part.hi)}, biến động nhỏ ${n0(r.part.calm)}, xu hướng ${n0(r.part.tr)}`, `Near 52-week high ${n0(r.part.hi)}, small swings ${n0(r.part.calm)}, trend ${n0(r.part.tr)}`)), sc('sFa', 'FA', r => T2(`Định giá ${n0(r.part.val)}, chất lượng ${n0(r.part.qua)}, tăng trưởng ${n0(r.part.gro)}`, `Value ${n0(r.part.val)}, quality ${n0(r.part.qua)}, growth ${n0(r.part.gro)}`) + (r.fa ? ` · ${qName(r.fa.d)}` : '')), sc('sAll', 'TA + FA', () => T2('Trung bình của TA và FA, xếp lại trên thang 0-100', 'Average of TA and FA, put back on a 0-100 scale')));
+      if (scBuy()) C2.push(['en', T2('Vùng mua', 'Buy zone'), r => scan.entry[r.code] === null ? `<span class="k" title="${T2('Không kế hoạch mua nào vừa khả thi ở giá hiện tại vừa có lịch sử lãi trên mã này', 'No buy plan is both feasible at today’s price and profitable in this stock’s own history')}">${T2('chưa có lệnh đạt', 'none tested')}</span>` : en(e => `<span title="${esc(e.name)}">${e.live ? '● ' : ''}${esc(e.zone)}</span>`)(r)], ['es', T2('Cắt lỗ', 'Stop'), en(e => fmtP(e.s))], ['et', T2('Mục tiêu', 'Target'), en(e => fmtP(e.t))], ['er', T2('Lời/lỗ', 'Reward/risk'), en(e => e.rr.toFixed(1))]); }
+    if (scan.spec.conds.some(c => c.a.k === 'cp')) C2.push(['cpT', T2('Mô hình', 'Pattern'), r => esc(r.cpT || '')], ['cpM', T2('Khớp', 'Match'), r => r.cpM ? r.cpM + '%' : ''], ['cpL', T2('Mức phá vỡ', 'Breakout level'), r => r.cpL ? nf2.format(r.cpL) : ''], ['cpG', T2('Giá so với mức đó', 'Price vs level'), r => pcs(r.cpG), 1]);
     scan.spec.conds.forEach((c, i) => { if (/^ev|true/.test(c.op)) return; for (const s of ['a', 'b']) { const x = c[s]; if (x && !['num', 'close', 'vr', 'rs', 'dhi', 'chg', 'value20'].includes(x.k) && !C2.some(q => q[1] === sideText(x) + (c.tf ? ` [${c.tf}]` : ''))) C2.push([s + i, sideText(x) + (c.tf ? ` [${c.tf}]` : ''), r => sig(r[s + i])]); } });
     return C2.concat([['w1', '1W', r => pcs(r.w1), 1], ['m1', '1M', r => pcs(r.m1), 1], ['m3', '3M', r => pcs(r.m3), 1], ['y1', '1Y', r => pcs(r.y1), 1], ['dhi', T2('Cách đỉnh 52T', 'From 52w high'), r => r.dhi == null ? '' : r.dhi.toFixed(1) + '%'], ['rs', 'RS', r => r.rs ?? ''], ['vr', T2('KL / TB20', 'Vol / avg20'), r => r.vr == null ? '' : r.vr.toFixed(1) + '×'],
       ['val20', T2('GTGD TB20 (tỷ)', 'Avg value (bn)'), r => r.val20.toFixed(1)], ['pe', 'P/E', r => (v => v > 0 ? v.toFixed(1) : '')((scan.ratios[r.code] || {}).pe)], ['pb', 'P/B', r => (v => v > 0 ? v.toFixed(2) : '')((scan.ratios[r.code] || {}).pb)], ['cap', T2('Vốn hóa (nghìn tỷ)', 'Mkt cap (VND tn)'), r => (v => v ? (v / 1e12).toFixed(1) : '')((scan.ratios[r.code] || {}).cap)], ['sec', T2('Ngành', 'Sector'), r => esc(r.sec)]]);
   }
   function scRender() {
-    const k = scan.sort, g = r => ['pe', 'pb', 'cap'].includes(k) ? (scan.ratios[r.code] || {})[k] : r[k];
+    const k = scan.sort, g = r => ['pe', 'pb', 'cap'].includes(k) ? (scan.ratios[r.code] || {})[k] : /^e[nstr]$/.test(k) ? (scan.entry[r.code] || {})[{ en: 'e', es: 's', et: 't', er: 'rr' }[k]] : r[k];
     scan.shown = scan.hits.slice().sort((a, b) => { const x = g(a), y = g(b); if (x == null || x === '') return 1; if (y == null || y === '') return -1; return (x < y ? -1 : x > y ? 1 : 0) * (scan.desc ? -1 : 1); });
-    scSay(T2(`${scan.hits.length} mã đạt trong ${scan.pool} mã đủ thanh khoản · ${fmtDate(scan.date)}`, `${scan.hits.length} of ${scan.pool} liquid stocks match · ${fmtDate(scan.date)}`));
+    if (scan.spec.rank) scSay(T2(`${scan.hits.length} mã đứng đầu theo ${RKS[scan.spec.rank]} trong ${scan.found} mã đạt · ${fmtDate(scan.date)}`, `Top ${scan.hits.length} by ${RKS[scan.spec.rank]} of ${scan.found} matches · ${fmtDate(scan.date)}`) + (scan.faBad ? T2(' · thiếu báo cáo tài chính của một số mã', ' · some statements did not load') : ''));
+    else scSay(T2(`${scan.hits.length} mã đạt trong ${scan.pool} mã đủ thanh khoản · ${fmtDate(scan.date)}`, `${scan.hits.length} of ${scan.pool} liquid stocks match · ${fmtDate(scan.date)}`));
     $('scan').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === scan.view)));
     if (!scan.shown.length) { $('scRes').innerHTML = `<p class="empty">${T2('Không mã nào thỏa. Nới điều kiện, tăng số nến ở ô “trong”, hoặc hạ mức thanh khoản.', 'No stock matches. Loosen a condition, widen its “within” window, or lower the liquidity floor.')}</p>`; return; }
     if (scan.view === 'm') { $('scRes').innerHTML = heatmap(scan.shown); return; }
@@ -7796,8 +7895,14 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
     return `<svg width="${W}" height="${Hh}" role="img" aria-label="${T2('Bản đồ nhiệt', 'Heatmap')}">${g}</svg>`;
   }
   // past results of the filter: each time a stock newly met it, bought at the next open; against all liquid stocks from the same day
+  // The ranking's own record, worked out offline with this page's scoring code: the first ten stocks at each month end,
+  // bought at the next open, less the average liquid stock. [sessions, % points, 2 standard errors, % of months ahead]
+  // ponytail: typed in, 12/2017-12/2026; run it again when the ingredients of a score change
+  const RK_TEST = { all: [[20, 1.50, 0.88, 66], [60, 3.16, 1.94, 70], [120, 5.08, 4.99, 75]], ta: [[20, 0.39, 1.09, 62], [60, 0.69, 2.30, 62], [120, 0.64, 5.03, 63]], fa: [[20, 0.51, 0.88, 46], [60, 1.66, 1.84, 52], [120, 1.87, 3.85, 52]] };
+  const rkHist = k => !k ? '' : k === 'cp' ? `<p class="k scnote">${T2('Xếp theo độ khớp chỉ cho biết hình rõ đến đâu. Từ 2018, hình khớp 90% không cho kết quả tốt hơn hình khớp 70%.', 'Ranking by match only says how clear the shape is. Since 2018, shapes matching 90% did no better than shapes matching 70%.')}</p>`
+    : `<table class="pattab"><tr><th>${T2(`10 mã đầu theo ${RKS[k]}, sau`, `Top 10 by ${RKS[k]}, after`)}</th><th>${T2('Hơn mặt bằng chung', 'Excess over the market average')}</th><th>${T2('% số tháng hơn', '% of months ahead')}</th><th></th></tr>${RK_TEST[k].map(([h, m, e, w]) => `<tr><td>${h} ${T2('phiên', 'sessions')}</td><td class="${m > e ? 'up' : ''}">+${m.toFixed(1)}% <span class="k">±${e.toFixed(1)}</span></td><td>${w}%</td><td>${m > e ? T2('Tốt hơn mặt bằng chung', 'Better than the market') : T2('Chưa khác may rủi', 'Not distinguishable from chance')}</td></tr>`).join('')}</table><p class="k scnote">${T2('12/2017–12/2026, chọn lại mỗi cuối tháng trong các mã giao dịch từ 5 tỷ đồng mỗi ngày, mua ở giá mở cửa phiên sau. Chưa trừ phí 0,4%; mã đã hủy niêm yết không có trong dữ liệu; các thành phần của điểm được chọn trên chính giai đoạn này nên kết quả sau này có thể thấp hơn.', '12/2017–12/2026, picked again each month end among stocks trading VND 5bn a day or more, bought at the next open. Before the 0.4% cost; delisted stocks are not in the data; the ingredients of the scores were chosen on this same period, so later results may be weaker.')}</p>`;
   async function scHist() {
-    const s = scan.spec; if (!s.conds.length) return; const M = scan.M; if (!M) return; $('scHistOut').innerHTML = `<p class="k">${T2('Đang tính…', 'Working…')}</p>`; await new Promise(r => setTimeout(r, 20));
+    const s = scan.spec; if (!s.conds.length) { $('scHistOut').innerHTML = rkHist(s.rank); return; } const M = scan.M; if (!M) return; $('scHistOut').innerHTML = `<p class="k">${T2('Đang tính…', 'Working…')}</p>`; await new Promise(r => setTimeout(r, 20));
     const D = M.dates.length, Hs = [5, 20], base = Hs.map(() => [new Float64Array(D), new Int32Array(D)]), ev = Hs.map(() => []), min = +s.val || 0, S = s.u === 'wl' ? new Set(wl.list) : /^VN/.test(s.u) ? scan.idx[s.u] : null; let t0 = performance.now();
     for (const R of M.R) { if (s.u && !(S ? S.has(R.sym) : R.floor === s.u) || s.sec && scan.sector.get(R.sym) !== s.sec) continue; const v20 = SMA(R.val, 20), y = comboArr(R, s.conds, s.mode, false), n = R.c.length;
       Hs.forEach((h, q) => { for (let i = 20; i + h < n; i++) { if (!(v20[i] >= min) || !(R.o[i + 1] > 0)) continue; const r = R.c[i + h] / R.o[i + 1] - 1, d = R.idx[i]; base[q][0][d] += r; base[q][1][d]++; if (y[i] && !y[i - 1]) ev[q].push([d, r]); } });
@@ -7807,27 +7912,30 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
       // overlapping windows: errors are correlated up to h days apart (Newey-West)
       const z = dm.map(x => x[1] - mu); let vv = z.reduce((a, x) => a + x * x, 0); for (let a = 0; a < z.length; a++) for (let b = a + 1; b < z.length && dm[b][0] - dm[a][0] < h; b++) vv += 2 * (1 - (dm[b][0] - dm[a][0]) / h) * z[a] * z[b]; const se = Math.sqrt(Math.max(vv, 0)) / dm.length, m1 = E2.reduce((a, x) => a + x[1], 0) / E2.length;
       const sure = Math.abs(mu) > 2 * se && se > 0; return `<tr><td>${h} ${T2('phiên', 'sessions')}</td><td>${E2.length}</td><td>${pcs(m1, 2)}</td><td>${Math.round(E2.filter(x => x[2] > 0).length / E2.length * 100)}%</td><td class="${sure ? ud(mu) : ''}">${pcs(mu, 2)} <span class="k">±${(200 * se).toFixed(2)}</span></td><td>${sure ? (mu > 0 ? T2('Tốt hơn mặt bằng chung', 'Better than the market') : T2('Kém hơn mặt bằng chung', 'Worse than the market')) : T2('Chưa khác may rủi', 'Not distinguishable from chance')}</td></tr>`; }).join('');
-    $('scHistOut').innerHTML = `<table class="pattab"><tr><th>${T2('Sau', 'After')}</th><th>${T2('Số lần', 'Cases')}</th><th>${T2('Lợi suất TB', 'Avg return')}</th><th>${T2('% hơn mặt bằng', '% beating')}</th><th>${T2('Chênh lệch với mặt bằng mỗi ngày', 'Excess over the same day’s market')}</th><th></th></tr>${line}</table><p class="k scnote">${fmtDate(M.dates[0])}–${fmtDate(M.dates[D - 1])}. ${T2('Mua ở giá mở cửa phiên sau khi mã vừa thỏa; mặt bằng là trung bình mọi mã đủ thanh khoản cùng ngày. Chưa trừ phí 0,4%; mã đã hủy niêm yết không có trong dữ liệu; bộ lọc P/E, P/B, vốn hóa không áp dụng cho quá khứ.', 'Bought at the next open after a stock newly met the filter; the market is the average of all liquid stocks that day. Before the 0.4% cost; delisted names are missing; P/E, P/B and cap filters are not applied to the past.')}</p>`;
+    $('scHistOut').innerHTML = rkHist(s.rank) + `<table class="pattab"><tr><th>${T2('Sau', 'After')}</th><th>${T2('Số lần', 'Cases')}</th><th>${T2('Lợi suất TB', 'Avg return')}</th><th>${T2('% hơn mặt bằng', '% beating')}</th><th>${T2('Chênh lệch với mặt bằng mỗi ngày', 'Excess over the same day’s market')}</th><th></th></tr>${line}</table><p class="k scnote">${fmtDate(M.dates[0])}–${fmtDate(M.dates[D - 1])}. ${T2('Mua ở giá mở cửa phiên sau khi mã vừa thỏa; mặt bằng là trung bình mọi mã đủ thanh khoản cùng ngày. Chưa trừ phí 0,4%; mã đã hủy niêm yết không có trong dữ liệu; bộ lọc P/E, P/B, vốn hóa không áp dụng cho quá khứ.', 'Bought at the next open after a stock newly met the filter; the market is the average of all liquid stocks that day. Before the 0.4% cost; delisted names are missing; P/E, P/B and cap filters are not applied to the past.')}</p>`;
   }
   const scCond = condUI($('scConds'), () => scan.spec.conds, () => { scan.name = ''; scForm(); scSoon(); }, ['W', 'M'], true);
   let scT = 0; const scSoon = () => { clearTimeout(scT); scT = setTimeout(() => scRun(), 350); };
-  function scForm() { const s = scan.spec; modeOpts('scMode', s.conds.length, s.mode); for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap']]) $(id).value = s[k] ?? '';
-    const own = scansGet(), G = [[T2('Vượt đỉnh', 'Breakout'), 'brk hi52 vol'], [T2('Theo xu hướng', 'Trend'), 'trend gc ma20 macd st wk'], [T2('Mua khi giảm', 'Buy the dip'), 'rsi rsiup pull div cdl'], [T2('Co hẹp biên độ', 'Tight range'), 'sqz'], [T2('Yếu đi', 'Weakening'), 'dead brkdn']], names = Object.keys(own).sort();
+  function scForm() { const s = scan.spec; modeOpts('scMode', s.conds.length, s.mode); for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap'], ['scRank', 'rank'], ['scTop', 'top']]) $(id).value = s[k] ?? ''; $('scTopL').hidden = !s.rank;
+    if (s.rank ? !scan.ranked : scan.sort === 'rk') { scan.sort = s.rank ? 'rk' : 'val20'; scan.desc = !s.rank; } scan.ranked = s.rank;
+    const own = scansGet(), G = [[T2('Xếp hạng', 'Rankings'), 'rkall rkta rkfa rkcp'], [T2('Vượt đỉnh', 'Breakout'), 'brk hi52 vol'], [T2('Theo xu hướng', 'Trend'), 'trend gc ma20 macd st wk'], [T2('Mua khi giảm', 'Buy the dip'), 'rsi rsiup pull div cdl'], [T2('Mô hình giá', 'Chart patterns'), 'dbf ihsf triup cpup cpdn'], [T2('Co hẹp biên độ', 'Tight range'), 'sqz'], [T2('Yếu đi', 'Weakening'), 'dead brkdn']], names = Object.keys(own).sort();
     $('scSel').innerHTML = `${scan.name ? '' : `<option value="">${T2('Chưa lưu', 'Unsaved scan')}</option>`}${names.length ? `<optgroup label="${T2('Của bạn', 'Yours')}">${names.map(n => `<option value="own:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''}${G.map(([g, ids]) => `<optgroup label="${g}">${ids.split(' ').map(id => `<option value="${id}">${esc(SCANS.find(x => x[0] === id)[1])}</option>`).join('')}</optgroup>`).join('')}`;
     $('scSel').value = scan.name; $('scDel').hidden = !scan.name.startsWith('own:');
     $('scFlt').firstElementChild.textContent = T2('Điều kiện cơ bản: ', 'Basics: ') + ([+s.val ? T2(`GTGD ≥ ${s.val} tỷ`, `value ≥ ${s.val}bn`) : '', +s.pe ? `P/E ≤ ${s.pe}` : '', +s.pb ? `P/B ≤ ${s.pb}` : '', +s.cap ? T2(`vốn hóa ≥ ${s.cap} nghìn tỷ`, `cap ≥ ${s.cap}tn`) : ''].filter(Boolean).join(', ') || T2('không', 'none')); }
-  $('scSel').addEventListener('change', e => { const v = e.target.value; if (!v) return; if (v.startsWith('own:')) Object.assign(scan.spec, clone(scansGet()[v.slice(4)])); else { scan.spec.conds = clone(SCANS.find(x => x[0] === v)[2]); scan.spec.mode = 'all'; } scan.name = v; scCond.close(); scForm(); scRun(); });
+  $('scSel').addEventListener('change', e => { const v = e.target.value; if (!v) return; if (v.startsWith('own:')) Object.assign(scan.spec, { rank: '', top: 10 }, clone(scansGet()[v.slice(4)])); else { const x = SCANS.find(y => y[0] === v); scan.spec.conds = clone(x[2]); scan.spec.mode = 'all'; if (x[3]) scan.spec.rank = x[3]; else if (scan.spec.rank === 'cp' && !cpAny()) scan.spec.rank = ''; } scan.name = v; scCond.close(); scForm(); scRun(); });
   // a scan of your own: starts from one condition, open for editing; Save keeps it under "Yours"
-  $('scNew').addEventListener('click', () => { scan.spec.conds = []; scan.spec.mode = 'all'; scan.name = ''; scCond.add(); });
-  for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap'], ['scMode', 'mode']]) $(id).addEventListener('change', e => { scan.spec[k] = e.target.value; if (scan.name && !scan.name.startsWith('own:') && k === 'mode') scan.name = ''; scForm(); scRun(); });
+  $('scNew').addEventListener('click', () => { scan.spec.conds = []; scan.spec.mode = 'all'; scan.spec.rank = ''; scan.name = ''; scCond.add(); });
+  for (const [id, k] of [['scU', 'u'], ['scSec', 'sec'], ['scVal', 'val'], ['scPe', 'pe'], ['scPb', 'pb'], ['scCap', 'cap'], ['scMode', 'mode'], ['scTop', 'top']]) $(id).addEventListener('change', e => { scan.spec[k] = e.target.value; if (scan.name && !scan.name.startsWith('own:') && k === 'mode') scan.name = ''; scForm(); scRun(); });
+  const cpAny = () => scan.spec.conds.some(c => c.a.k === 'cp');
+  $('scRank').addEventListener('change', e => { const s = scan.spec; s.rank = e.target.value; scan.ranked = ''; if (s.rank === 'cp' && !cpAny()) s.conds.push(CO(CP('bull', 'form'), 'true')); if (!scan.name.startsWith('own:')) scan.name = ''; scCond.close(); scForm(); scRun(); });
   $('scRun').addEventListener('click', () => scRun(Date.now() - scan.at > 60000)); $('scHist').addEventListener('click', () => scHist().catch(e => { $('scHistOut').textContent = e.message; }));
   $('scan').addEventListener('click', e => { const v = e.target.closest('[data-v]'), h = e.target.closest('th[data-s]'), r = e.target.closest('[data-c]'); if (e.target.closest('#scConds')) return;
-    if (v) { scan.view = v.dataset.v; if (scan.hits.length) scRender(); } else if (h) { scan.desc = scan.sort === h.dataset.s ? !scan.desc : !['code', 'floor', 'sec'].includes(h.dataset.s); scan.sort = h.dataset.s; scRender(); } else if (r) loadSymbol(r.dataset.c); });
+    if (v) { scan.view = v.dataset.v; if (scan.hits.length) scRender(); } else if (h) { scan.desc = scan.sort === h.dataset.s ? !scan.desc : !['code', 'floor', 'sec', 'cpT'].includes(h.dataset.s); scan.sort = h.dataset.s; scRender(); } else if (r) scPick(r.dataset.c); });
   $('scSave').addEventListener('click', () => { const n = (prompt(T2('Tên bộ lọc', 'Filter name'), scan.name.startsWith('own:') ? scan.name.slice(4) : '') || '').trim(); if (!n) return; const o = scansGet(); o[n] = clone(scan.spec); safeSet('pt-ta-scans', JSON.stringify(o)); scan.name = 'own:' + n; scForm(); });
   $('scDel').addEventListener('click', () => { if (!confirm(T2(`Xóa bộ lọc “${scan.name.slice(4)}”?`, `Delete the scan “${scan.name.slice(4)}”?`))) return; const o = scansGet(); delete o[scan.name.slice(4)]; safeSet('pt-ta-scans', JSON.stringify(o)); scan.name = ''; scForm(); });
   $('scWl').addEventListener('click', () => { $('scMore').open = false; if (!scan.shown.length) return; const n = (prompt(T2('Tên danh mục', 'Watchlist name'), T2('Kết quả lọc', 'Filter results')) || '').trim(); if (n) wlNew(n, scan.shown.slice(0, 100).map(r => r.code)); });
   $('scSig').addEventListener('click', () => { $('scMore').open = false; if (!scan.shown.length) return; $('sigU').value = 'scan'; $('sigDlg').showModal(); sigS.rows = []; sigScan(); });
-  $('scCsv').addEventListener('click', () => { $('scMore').open = false; const C2 = scCols(), raw = (r, k) => ['pe', 'pb', 'cap'].includes(k) ? (scan.ratios[r.code] || {})[k] : r[k]; saveText(`scan_${scan.date}.csv`, [C2.map(c => csvCell(c[1])).join(',')].concat(scan.shown.map(r => C2.map(c => csvCell(raw(r, c[0]))).join(','))).join('\n')); });
+  $('scCsv').addEventListener('click', () => { $('scMore').open = false; const C2 = scCols(), raw = (r, k) => ['pe', 'pb', 'cap'].includes(k) ? (scan.ratios[r.code] || {})[k] : /^e[nstr]$/.test(k) ? (scan.entry[r.code] || {})[{ en: 'zone', es: 's', et: 't', er: 'rr' }[k]] : r[k]; saveText(`scan_${scan.date}.csv`, [C2.map(c => csvCell(c[1])).join(',')].concat(scan.shown.map(r => C2.map(c => csvCell(raw(r, c[0]))).join(','))).join('\n')); });
   $('scToSt').addEventListener('click', () => { stSet({ name: '', en: { mode: scan.spec.mode, conds: clone(scan.spec.conds) }, ex: { mode: 'any', conds: [] }, sl: 7, slu: '%', tp: 0, tpu: '%', tr: 3, tru: 'atr', ts: 60, side: 'long' }); stOpen(true); });
   function scOpen(on) { $('scan').hidden = !on; document.body.classList.toggle('scanon', on); $('scrBtn').setAttribute('aria-pressed', String(on)); if (on) { scForm(); scCond.draw(); if (!scan.hits.length) scRun(); } setTimeout(() => dispatchEvent(new Event('resize')), 0); }
   $('scrBtn').addEventListener('click', () => scOpen($('scan').hidden)); $('scClose').addEventListener('click', () => scOpen(false));
@@ -8103,7 +8211,7 @@ lặp lại, báo gần nhất  => repeats, last `.split('\n').map(l => l.split(
   $('stNew').addEventListener('click', () => { $('stMore').open = false; stSet(ST_DEF); stGo(); });
   $('stDel').addEventListener('click', () => { $('stMore').open = false; const o = stOwn(), n = st.cur.name; if (!o[n] || !confirm(T2(`Xóa “${n}”?`, `Delete “${n}”?`))) return; delete o[n]; stKeep(o); st.tick.delete(n); stSet(STRATS[0]); stGo(); });
   $('stCopy').addEventListener('click', () => { $('stMore').open = false; const t = JSON.stringify(st.cur); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(T2('Đã sao chép. Người nhận dùng “Dán chiến lược”.', 'Copied. The other person uses “Paste a strategy”.')), () => prompt(T2('Sao chép dòng này', 'Copy this line'), t)); });
-  const stValid = s => { if (s.parts) { if (!isArr(s.parts) || !s.parts.length || s.parts.some(x => x.parts)) throw new Error('parts'); s.parts.forEach(stValid); return; } for (const c of stConds(s)) { if (!COP[c.op]) throw new Error('op'); for (const x of [c.a, c.b]) { if (!x) continue; if (x.k === 'ind' ? !indOk(x.id) : x.k === 'f' ? !parseFormula(x.f) : x.k !== 'num' && !CF[x.k]) throw new Error(x.id || x.k); } } };
+  const stValid = s => { if (s.parts) { if (!isArr(s.parts) || !s.parts.length || s.parts.some(x => x.parts)) throw new Error('parts'); s.parts.forEach(stValid); return; } for (const c of stConds(s)) { if (!COP[c.op]) throw new Error('op'); for (const x of [c.a, c.b]) { if (!x) continue; if (x.k === 'ind' ? !indOk(x.id) : x.k === 'f' ? !parseFormula(x.f) : x.k === 'cp' ? !cpOk(x) : x.k !== 'num' && !CF[x.k]) throw new Error(x.id || x.k); } } };
   $('stPaste').addEventListener('click', () => { $('stMore').open = false; const t = prompt(T2('Dán chiến lược đã sao chép', 'Paste the copied strategy')); if (!t) return; try { const s = stFix(JSON.parse(t)); stValid(s); stStore(s, String(s.name || T2('Đã dán', 'Pasted')).slice(0, 80)); } catch (e) { toast(T2('Không đọc được chiến lược này.', 'This is not a strategy this page can read.')); } });
   if (EN) $('sigNote').textContent = `Each symbol: the expectation (7 votes from trend, momentum and swings), then the method with the best record on that symbol; "signal now" means a signal in the last 3 sessions. Results are after costs, tax and T+2. "Strong" needs a live signal, at least +0.1R a trade on the first 70% of history (8 trades or more), a profit on the last 30%, and agreement with the expectation. Vietnamese stocks cannot be sold short: that side shows one level to reduce at, with no stop or target. Plans that cannot be used now are hidden. Click a symbol to open the chart with its plan; the bell sets a price alert at the entry.`;
   if (window.PTTA) Object.assign(window.PTTA, { st, scan, stSet, stGo, stRun, stFix, STRATS, leaks, rowsR, stOpt, SCANS, IND_OK: indOk, CO, I });
